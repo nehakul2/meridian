@@ -300,3 +300,20 @@ section { display: flex; flex-direction: column; gap: 10px; }
   .wallet-balance { display: none; }
   .table th, .table td { padding: 8px 6px; }
 }
+
+/* Phase 10: trading assistant panel (behind assistant_enabled) */
+.assistant-panel { display: flex; flex-direction: column; gap: 8px; }
+.assistant-log { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+.assistant-msg { padding: 8px 10px; border-radius: 8px; font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+.assistant-msg.user { align-self: flex-end; background: var(--surface-2, rgba(127,127,127,.12)); max-width: 85%; }
+.assistant-msg.assistant { align-self: stretch; }
+.assistant-card { border: 1px solid var(--border, rgba(127,127,127,.35)); margin-top: 6px; padding: 10px; }
+.assistant-card-copy { font-weight: 600; margin: 0 0 6px; }
+.assistant-card-fields { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 13px; }
+.assistant-card-fields dt { color: var(--muted, #888); }
+.assistant-card-fields dd { margin: 0; font-variant-numeric: tabular-nums; }
+.assistant-card-warnings { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--warn, #b7791f); }
+.assistant-card-actions { display: flex; gap: 8px; margin-top: 8px; }
+.assistant-input { display: flex; gap: 6px; }
+.assistant-input input { flex: 1; min-width: 0; }
+.assistant-footer { margin: 0; }

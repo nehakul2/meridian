@@ -26,6 +26,8 @@ export interface Card {
   summary: Record<string, unknown>;
   warnings: string[];
   expiresAtBlockHeight: number;
+  /** The market the card is for (from the public API), so the card can show the strike. */
+  market?: { marketId: string; symbol: string; strike: string } | null;
 }
 
 export interface BuildArgs {

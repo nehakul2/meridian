@@ -11,6 +11,7 @@ import { useChannel, useServices } from "@/lib/services";
 import { signSendConfirm, type TxPhase } from "@/lib/tx";
 import type { Intent, MarketDetail, Order, Position, Trade, View } from "@/lib/types";
 import { notifyTxConfirmed, useUserResource } from "@/lib/user";
+import { AssistantPanel } from "./assistant/AssistantPanel";
 import { Countdown } from "./Countdown";
 import { OrderBook, useDefaultView } from "./OrderBook";
 import { TradePanel, TxStatus } from "./TradePanel";
@@ -157,6 +158,7 @@ export function TradeView({ marketId, intent }: { marketId: string | null; inten
         <div className="trade-right">
           <TradePanel market={live} position={pos} slippageCents={prefs.data?.slippageCents ?? 2} initialIntent={intent ?? "BUY_YES"} pickedPrice={picked} />
           {auth.status === "signed_in" && orders.data ? <MyOrders orders={orders.data.data} marketId={marketId} onDone={() => void orders.reload()} /> : null}
+          <AssistantPanel context={{ page: "trade", marketId }} />
         </div>
       </div>
     </div>

@@ -264,10 +264,11 @@ export class TurnGuard {
       return this.builderRefusal(r.built, { intent: a.intent, marketId: a.marketId });
     }
     this.trades++;
-    return this.cardOutcome(r.card, note);
+    return this.cardOutcome(r.card, note, m, a.marketId);
   }
 
-  private cardOutcome(card: Card, note?: string): ToolOutcome {
+  private cardOutcome(card: Card, note?: string, m?: MarketInfo | null, marketId?: string): ToolOutcome {
+    if (m && marketId) card = { ...card, market: { marketId, symbol: m.symbol, strike: (m.strikeCents / 100).toFixed(2) } };
     this.cards.push(card);
     const content = { actionId: card.actionId, summary: card.summary, warnings: card.warnings, ...(note ? { note } : {}), shownToUser: "The card with these numbers is shown to the user; they confirm it and sign in their wallet." };
     this.toolData.push(content);
@@ -285,7 +286,7 @@ export class TurnGuard {
     const request = a.all === true ? { marketId: a.marketId, all: true } : { marketId: a.marketId, orderId: a.orderId };
     const r = await this.d.actions.build({ sessionId: this.d.sessionId, owner: this.d.owner, kind: "CANCEL", route: "cancel", request, marketPda: a.marketId, intent: null });
     if (!r.ok) return r.hidden ? this.refuse("CARD_HIDDEN", r.hidden, "I could not verify that cancel, so I am not showing it.") : this.builderRefusal(r.built, { marketId: a.marketId });
-    return this.cardOutcome(r.card);
+    return this.cardOutcome(r.card, undefined, m, a.marketId);
   }
 
   private async prepareClaim(marketIds: string[]): Promise<ToolOutcome> {

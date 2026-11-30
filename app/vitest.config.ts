@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
-    include: ["__tests__/**/*.test.{ts,tsx}"],
+    include: ["__tests__/**/*.test.{ts,tsx}", "src/components/**/__tests__/**/*.test.{ts,tsx}"],
     setupFiles: ["__tests__/setup.ts"],
   },
 });
