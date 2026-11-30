@@ -31,6 +31,17 @@ const q = (over: Partial<Parameters<typeof fetchFirstUpdateAtOrAfter>[2]> = {}) 
 });
 
 describe("Hermes", () => {
+  it("sends the API key as a bearer token, and no auth header without one", async () => {
+    const seen: (string | null)[] = [];
+    const fetchFn = async (_url: string, init?: RequestInit) => {
+      seen.push(new Headers(init?.headers).get("authorization"));
+      return new Response(JSON.stringify({ message: "not found" }), { status: 404 });
+    };
+    await new HermesClient({ baseUrl: "https://hermes.test", fetch: fetchFn as typeof fetch, apiKey: "k123" }).updateAtOrAfter(FEED, CLOSE);
+    await new HermesClient({ baseUrl: "https://hermes.test", fetch: fetchFn as typeof fetch }).updateAtOrAfter(FEED, CLOSE);
+    expect(seen).toEqual(["Bearer k123", null]);
+  });
+
   it("picks the first update at or after the target, not the latest", async () => {
     const h = hermesHttp([
       { t: CLOSE - 1, price: "68400000", bytes: "before" },

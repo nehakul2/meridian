@@ -104,7 +104,7 @@ async function main() {
   const calendar = new TradingCalendar(await store.calendarRows());
   const deps: Deps = {
     store, chain, calendar, clock: systemClock, log, alerter: new Alerter(store, log),
-    hermes: new HermesClient({ baseUrl: env("HERMES_URL", "https://hermes.pyth.network") }),
+    hermes: new HermesClient({ baseUrl: env("HERMES_URL", "https://hermes.pyth.network"), apiKey: process.env.HERMES_API_KEY }),
     closes: { massive, databento }, iv: massive, corp: massive,
     poster: new PythReceiverPoster(conn), alt: new RpcAltManager(conn, chain), kv: redis ? new RedisKv(redis) : null,
   };

@@ -37,7 +37,7 @@ async function main() {
   const [mode, from, to] = process.argv.slice(2);
   const massive = new MassiveClient({ apiKey: need("MASSIVE_API_KEY"), baseUrl: process.env.MASSIVE_BASE_URL });
   const databento = new DatabentoClient({ apiKey: need("DATABENTO_API_KEY"), dataset: process.env.DATABENTO_DATASET });
-  const hermes = new HermesClient({ baseUrl: process.env.HERMES_URL ?? "https://hermes.pyth.network" });
+  const hermes = new HermesClient({ baseUrl: process.env.HERMES_URL ?? "https://hermes.pyth.network", apiKey: process.env.HERMES_API_KEY });
   const feeds = JSON.parse(process.env.PYTH_FEEDS ?? "{}") as Record<string, string>;
   const y = new Date().getUTCFullYear();
   const cal = new TradingCalendar([...buildCalendarYear(y - 1), ...buildCalendarYear(y)]);
