@@ -1,0 +1,6 @@
+[
+  "TSLA markets NOT created for 2026-11-30: previous official close missing (Massive 404). Market Ops is looking at it.",
+  "META close NOT recorded: no Pyth update at or after the close yet. Settlement Triage is on it.",
+  "NVDA recorded at 16:05:01, final at 16:25:02, 6/7 strikes settled; 1 waiting for the multisig (inside the confidence band): $180.50.",
+  "Reconcile 2026-11-30: 2 missing, 1 mismatched, 0 invariant breaks. Reconciliation agent is explaining the diff."
+]

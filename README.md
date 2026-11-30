@@ -22,8 +22,9 @@ files, not in this repo. In this repo: [architecture rationale](docs/architectur
 | 6 · REST API, Tx Builder, WebSocket | MER-60 to MER-65 | Built: REST reads from Redis with rate limits, SIWS sign-in and `/v1/me`, Tx Builder (intent map, position guards, 500 cap, unsigned v0 txs for trade, cancel, mint, merge, withdraw, redeem, dispute), admin routes returning unsigned multisig txs with an audit log, WebSocket gateway (book snapshots and deltas, trades, prices, user channel) |
 | 7 · Frontend | MER-70 to MER-76 | Built: Next.js static app with wallet connect and SIWS, markets, order book with the No view, trade panel for all four intents, portfolio with redeem, history and countdown; Playwright e2e against a stub backend |
 | 8 · Devnet, monitoring, docs, load | MER-80 to MER-83 | Built: devnet deploy, lifecycle and release-smoke scripts (tested on a LiteSVM stand-in; first devnet run pending keys), monitor with SLA and health alerts, rationale / risks / open-questions docs, nightly load harness with every budget passing. Load testing added a 32-fill cap per trade |
+| 9 · Operations agents | MER-90 to MER-93 | Built: policy layer (per-agent tool allowlists outside the playbooks, `ops_readonly` / `ops_audit` DB roles, ops agent API tokens, unsigned-only drafts, audit log, CI check that no agent manifest holds a key), Lifecycle Watch, Incident, Settlement Triage (override and dispute drafts with evidence), Market Ops, Reconciliation. Rule playbooks; a model runner can plug into the same gate later. Exit gate (a week of clean devnet daily runs) pending |
 
-See [docs/phase1-coverage.md](docs/phase1-coverage.md), [docs/phase2-coverage.md](docs/phase2-coverage.md), [docs/phase3-coverage.md](docs/phase3-coverage.md), [docs/phase4-coverage.md](docs/phase4-coverage.md), [docs/phase5-coverage.md](docs/phase5-coverage.md), [docs/phase6-coverage.md](docs/phase6-coverage.md), [docs/phase7-coverage.md](docs/phase7-coverage.md) and [docs/phase8-coverage.md](docs/phase8-coverage.md) for which matrix cases are covered and which halves wait for later phases. Phases 2 to 8 also list their contract changes and the choices made where the spec was silent.
+See [docs/phase1-coverage.md](docs/phase1-coverage.md), [docs/phase2-coverage.md](docs/phase2-coverage.md), [docs/phase3-coverage.md](docs/phase3-coverage.md), [docs/phase4-coverage.md](docs/phase4-coverage.md), [docs/phase5-coverage.md](docs/phase5-coverage.md), [docs/phase6-coverage.md](docs/phase6-coverage.md), [docs/phase7-coverage.md](docs/phase7-coverage.md) [docs/phase8-coverage.md](docs/phase8-coverage.md) and [docs/phase9-coverage.md](docs/phase9-coverage.md) for which matrix cases are covered and which halves wait for later phases. Phases 2 to 9 also list their contract changes and the choices made where the spec was silent.
 
 ## Quick start
 
@@ -146,6 +147,21 @@ cd services/monitor && node dist/monitor/src/main.js   # DATABASE_URL, REDIS_URL
 
 Alerts go to the `alerts` table (INFO / WARN / PAGE), deduplicated per (code, symbol, date);
 PAGE alerts are posted once to the on-call webhook.
+
+### Operations agents (Phase 9)
+
+```sh
+make agents-test                         # manifest key check, policy layer and the five playbooks on Postgres + Redis
+cd services/agents && npm run check:manifests   # fails if any agent manifest or the image carries a signing key
+cd ../api && node dist/src/opsToken.js market-ops 7   # JWT_SECRET=...; mint an ops agent token (add agent:market-ops to OPS_AGENTS)
+cd ../agents && node dist/src/main.js   # AGENT, AGENT_PG_URL (ops_readonly), AUDIT_PG_URL (ops_audit), REDIS_URL, RPC_URL (read-only), API_URL, OPS_AGENT_TOKEN
+```
+
+One process per agent (`AGENT=lifecycle-watch|incident|settlement-triage|market-ops|reconciliation`).
+Agents read, open tickets (`agent_tickets`), post status lines and draft **unsigned** transactions
+for the multisig; the only things they do unattended are idempotent job reruns and gap backfills.
+Every tool call, accepted or refused, is in `agent_audit`. Deployment manifests live in
+`services/agents/deploy/`.
 
 ### Load harness (Phase 8)
 

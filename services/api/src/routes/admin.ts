@@ -4,11 +4,15 @@
  * Squads multisig and never sign (A22, "ops agents draft only"). Job reruns accept only the
  * idempotent jobs and are handed to Automation through `md:jobreq`. Every call, accepted or
  * refused, is written to `admin_audit` with the caller and payload.
+ *
+ * Ops agents (MER-90) use the same routes with an `ops` token: reads, idempotent reruns and
+ * backfills, and the unsigned drafts. Alert acks stay admin-only (a write by a human).
  */
 import { PublicKey } from "@solana/web3.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { isPubkey } from "../../../shared/src/base58.js";
 import { ApiError } from "../../../shared/src/http.js";
+import { BACKFILL_KEY } from "../../../shared/src/events.js";
 import { K } from "../../../shared/src/keys.js";
 import { etDateKey, iso, isoToKey, keyToIso } from "../../../shared/src/market.js";
 import type { Ctx } from "../app.js";
@@ -24,14 +28,14 @@ type Body = Record<string, unknown>;
 
 export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
   /** Runs an admin handler and writes the audit row whatever the outcome. */
-  function admin(handler: (req: FastifyRequest, caller: string, body: Body) => Promise<unknown>) {
+  function admin(handler: (req: FastifyRequest, caller: string, body: Body) => Promise<unknown>, o: { ops: boolean } = { ops: true }) {
     return async (req: FastifyRequest, reply: FastifyReply) => {
       const body = (req.body ?? {}) as Body;
       let caller: string | null = null;
       let status = 200;
       let code: string | null = null;
       try {
-        caller = ctx.admin(req).sub;
+        caller = (o.ops ? ctx.adminOrOps(req) : ctx.admin(req)).sub;
         const out = await handler(req, caller, body);
         status = reply.statusCode;
         return out;
@@ -48,7 +52,7 @@ export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
   /** The token's subject even when it was refused (for the audit row only). */
   function callerHint(req: FastifyRequest): string {
     try {
-      return ctx.user(req).sub;
+      return ctx.token(req).sub;
     } catch {
       return "anonymous";
     }
@@ -130,7 +134,7 @@ export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
     );
     if (!r.rows[0]) throw new ApiError("NOT_FOUND", `No alert ${id}`);
     return { id: r.rows[0].id, ackedBy: caller, ackedAt: r.rows[0].acked_at.toISOString() };
-  }));
+  }, { ops: false }));
 
   // Manual rerun (MER-46): idempotent jobs only; anything else needs the multisig path.
   app.post("/v1/admin/jobs/:job/run", admin(async (req, caller, b) => {
@@ -141,6 +145,16 @@ export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
     if (date == null) throw new ApiError("VALIDATION", "date must be YYYY-MM-DD", { field: "date" });
     const id = await ctx.redis.xadd(K.jobreq, "MAXLEN", "~", "10000", "*", "job", name, "date", keyToIso(date), "requested_by", caller, "requested_at", iso(ctx.nowS()));
     return { requestId: id, job: name, date: keyToIso(date), status: "QUEUED" };
+  }));
+
+  // Idempotent gap backfill (MER-93, AGT-06/07): the Indexer leader re-reads the market's
+  // signatures and appends only what is missing (md:evk dedupe), so repeating it is safe.
+  app.post("/v1/admin/backfill", admin(async (_req, caller, b) => {
+    if (typeof b.marketId !== "string" || !isPubkey(b.marketId)) throw new ApiError("VALIDATION", "marketId must be a market address", { field: "marketId" });
+    const [m] = await readMarkets(ctx.redis, [b.marketId]);
+    if (!m) throw new ApiError("NOT_FOUND", `Unknown market ${b.marketId}`);
+    const id = await ctx.redis.xadd(BACKFILL_KEY, "MAXLEN", "~", "10000", "*", "market", m.marketId, "from_seq", "0", "to_seq", "0", "requested_by", caller);
+    return { requestId: id, marketId: m.marketId, status: "QUEUED" };
   }));
 
   // ---- unsigned multisig transactions ----

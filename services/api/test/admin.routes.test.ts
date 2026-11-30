@@ -7,7 +7,8 @@ import { K } from "../../shared/src/keys.js";
 import { decodeIx, PLACEHOLDER_BLOCKHASH } from "../src/chain/admin.js";
 import { PROGRAM_ID } from "../src/chain/idl.js";
 import { tickerDayPda } from "../src/chain/pdas.js";
-import { adminChain, adminVault, auth, Clock, makeApp, token, wallet } from "./helpers/app.js";
+import { mintOpsToken } from "../src/opsToken.js";
+import { adminChain, adminVault, auth, Clock, makeApp, SECRET, token, wallet } from "./helpers/app.js";
 import { DATE, M680, M720, replay, T, U } from "./helpers/day.js";
 import { startTestDb, TestDb } from "./helpers/pg.js";
 import { startTestRedis, TestRedis } from "./helpers/redis.js";
@@ -35,7 +36,7 @@ describe("admin routes", () => {
     redis = r.client();
     clock.t = T.open + 3600;
     await app?.close();
-    app = await makeApp(redis, db?.pool ?? null, clock, { adminSigners: new Set([ADMIN]) });
+    app = await makeApp(redis, db?.pool ?? null, clock, { adminSigners: new Set([ADMIN]), opsAgents: new Set(["agent:market-ops"]) });
     if (db) await db.pool.query("TRUNCATE admin_audit, alerts, job_runs");
   });
   const post = async (url: string, body: unknown = {}, t = token(ADMIN, clock, { adm: true })) => {
@@ -171,5 +172,28 @@ describe("admin routes", () => {
       { caller: U.bob, route: "POST /v1/admin/tx/pause", payload: expect.any(Object), status: 403, error_code: "UNAUTHORIZED" },
       { caller: ADMIN, route: "POST /v1/admin/jobs/:job/run", payload: { params: { job: "PAUSE" }, query: {}, body: { date: "2026-11-25" } }, status: 409, error_code: "NOT_RERUNNABLE" },
     ]);
+  });
+
+  it("MER-90 an ops agent token reads, reruns, backfills and drafts, but cannot ack alerts; unknown agents are refused", async () => {
+    if (!r) return;
+    await replay(redis, "void 720");
+    const ops = mintOpsToken("market-ops", SECRET, clock.t);
+    expect((await post("/v1/admin/jobs/morning/run", { date: "2026-11-25" }, ops)).body).toMatchObject({ job: "MORNING", status: "QUEUED" });
+    expect((await post("/v1/admin/jobs/PAUSE/run", { date: "2026-11-25" }, ops)).body.error.code).toBe("NOT_RERUNNABLE");
+    decodeUnsigned((await post("/v1/admin/tx/add-strike", { symbol: "META", date: "2026-11-25", strikeCents: 68550 }, ops)).body, "add_strike");
+    const bf = await post("/v1/admin/backfill", { marketId: M680 }, ops);
+    expect(bf.body).toMatchObject({ marketId: M680, status: "QUEUED" });
+    const [entry] = await redis.xrange("md:backfill", "-", "+");
+    expect(entry![1]).toEqual(["market", M680, "from_seq", "0", "to_seq", "0", "requested_by", "agent:market-ops"]);
+    expect((await post("/v1/admin/backfill", { marketId: "nope" }, ops)).body.error.code).toBe("VALIDATION");
+    expect((await post("/v1/admin/alerts/1/ack", {}, ops)).status).toBe(403);
+    // Nor can it act as a wallet on user routes.
+    expect((await app.inject({ method: "GET", url: "/v1/me/positions", headers: auth(ops) })).statusCode).toBe(403);
+    expect((await post("/v1/admin/tx/pause", {}, mintOpsToken("incident", SECRET, clock.t))).status).toBe(403);
+    // An ops claim on a non-agent subject is refused too.
+    const forged = (await import("../../shared/src/auth.js")).signJwt({ sub: ADMIN, iat: clock.t, exp: clock.t + 60, ops: true }, SECRET);
+    expect((await post("/v1/admin/tx/pause", {}, forged)).status).toBe(403);
+    expect(() => mintOpsToken("root", SECRET, clock.t)).toThrow(/unknown agent/);
+    expect(() => mintOpsToken("market-ops", SECRET, clock.t, 90)).toThrow(/days/);
   });
 });

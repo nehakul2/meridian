@@ -34,19 +34,30 @@ export interface ApiDeps {
   /** Wallets allowed to call admin routes (the multisig's member set). */
   adminSigners: Set<string>;
   adminChain: AdminChainConfig | null;
+  /**
+   * Ops agents allowed on the draft-only admin routes (MER-90), by token subject
+   * (`agent:<name>`). Their tokens carry `ops: true` and no wallet: agents hold no key.
+   */
+  opsAgents?: Set<string>;
   /** MAG7 by default. */
   tickers?: string[];
   rateLimit?: { perSecond: number; perMinute: number };
   logger?: boolean;
 }
 
-export interface Ctx extends Required<Omit<ApiDeps, "logger" | "pgRead" | "pgWrite" | "adminChain">> {
+export interface Ctx extends Required<Omit<ApiDeps, "logger" | "pgRead" | "pgWrite" | "adminChain" | "opsAgents">> {
+  opsAgents: Set<string>;
   pgRead: Db | null;
   pgWrite: Db | null;
   adminChain: AdminChainConfig | null;
   nowS(): number;
+  /** A wallet session (ops agent tokens refused). */
   user(req: FastifyRequest): JwtClaims;
+  /** Any valid token, wallet or ops agent. */
+  token(req: FastifyRequest): JwtClaims;
   admin(req: FastifyRequest): JwtClaims;
+  /** An admin signer, or an ops agent on a route that only reads or drafts (MER-90). */
+  adminOrOps(req: FastifyRequest): JwtClaims;
   read(): Db;
   write(): Db;
 }
@@ -67,9 +78,15 @@ export async function buildApi(deps: ApiDeps): Promise<FastifyInstance> {
     domain: deps.domain ?? "meridian.local",
     adminSigners: deps.adminSigners,
     adminChain: deps.adminChain,
+    opsAgents: deps.opsAgents ?? new Set(),
     tickers: deps.tickers ?? MAG7,
     rateLimit: deps.rateLimit ?? { perSecond: 20, perMinute: 600 },
     user(req) {
+      const c = ctx.token(req);
+      if (c.ops) throw new ApiError("UNAUTHORIZED", "An ops agent token cannot act as a wallet", {}, 403);
+      return c;
+    },
+    token(req) {
       const h = req.headers.authorization;
       if (!h || !h.startsWith("Bearer ")) throw new ApiError("UNAUTHORIZED", "Sign in first (Authorization: Bearer <token>)");
       const r = verifyJwt(h.slice(7), ctx.jwtSecret, ctx.nowS());
@@ -81,6 +98,14 @@ export async function buildApi(deps: ApiDeps): Promise<FastifyInstance> {
       // The claim alone is not enough: the wallet must still be in the signer set.
       if (!c.adm || !ctx.adminSigners.has(c.sub)) throw new ApiError("UNAUTHORIZED", "Admin signer required", {}, 403);
       return c;
+    },
+    adminOrOps(req) {
+      const c = ctx.token(req);
+      if (c.ops) {
+        if (!c.sub.startsWith("agent:") || !ctx.opsAgents.has(c.sub)) throw new ApiError("UNAUTHORIZED", "Unknown ops agent", {}, 403);
+        return c;
+      }
+      return ctx.admin(req);
     },
     read() {
       if (!ctx.pgRead) throw new ApiError("UNAVAILABLE", "History store not configured");
