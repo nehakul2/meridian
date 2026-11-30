@@ -52,7 +52,9 @@ export class HermesOracle extends HermesClient implements CloseOracle {
   async latest(feedIdHex: string): Promise<HermesUpdate | null> {
     const feed = feedIdHex.replace(/^0x/, "");
     const r = await fetch(`${this.baseUrl}/v2/updates/price/latest?ids[]=${feed}&encoding=base64&parsed=true`, { headers: this.headers });
-    if (r.status === 401 || r.status === 403) throw new Error(`Hermes HTTP ${r.status}: set HERMES_API_KEY to a Pyth Hermes API key`);
+    if (r.status === 401) throw new Error("Hermes HTTP 401: set HERMES_API_KEY to a Pyth Hermes API key");
+    // 403 comes back as "Not entitled: feed <id>": the key was sent but its plan does not cover this feed.
+    if (r.status === 403) throw new Error(`Hermes HTTP 403 (${(await r.text()).slice(0, 200)}): the key's Pyth plan does not include this feed`);
     if (!r.ok) return null;
     const body = (await r.json()) as { parsed?: { price: { price: string; conf: string; expo: number; publish_time: number } }[]; binary?: { data: string[] } };
     const p = body.parsed?.[0];
