@@ -1,5 +1,6 @@
 // PgStore against a real Postgres: the spec 5 schema migrates, first-write-wins rows, alerts,
 // job_runs, and the advisory lock that keeps two automation replicas apart (CON-07).
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -20,7 +21,10 @@ describe.skipIf(!db)("PgStore", () => {
   beforeAll(async () => {
     pool = new pg.Pool({ connectionString: (db as TestDb).url, max: 6 });
     await pool.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
-    expect(await migrate(pool, MIGRATIONS)).toEqual(["0001_init.sql", "0002_automation.sql", "0003_api.sql", "0004_agents.sql"]);
+    // Every migration in the directory applies, in order (later phases add their own files).
+    const all = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort();
+    expect(all.slice(0, 3)).toEqual(["0001_init.sql", "0002_automation.sql", "0003_api.sql"]);
+    expect(await migrate(pool, MIGRATIONS)).toEqual(all);
     expect(await migrate(pool, MIGRATIONS)).toEqual([]); // idempotent
     store = new PgStore(pool);
     await pool.query("INSERT INTO tickers (symbol, pyth_feed_id, liquidity_tier_override) VALUES ('META', decode(repeat('06',32),'hex'), 'A'), ('AAPL', decode(repeat('01',32),'hex'), NULL)");
