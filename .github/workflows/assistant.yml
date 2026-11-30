@@ -1,0 +1,109 @@
+name: assistant
+
+on:
+  pull_request:
+    paths:
+      - "services/assistant/**"
+      - "services/shared/**"
+      - "services/txb/src/**"
+      - "db/migrations/**"
+      - "programs/meridian/idl/**"
+      - ".github/workflows/assistant.yml"
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      # Node 24: Node 20 and 22 abort inside V8's GC on GitHub's runners (PR #6).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            services/assistant/package-lock.json
+            services/txb/package-lock.json
+      # The tests build cards through the real Tx Builder app, so it needs its dependencies too.
+      - run: npm ci
+        working-directory: services/txb
+      - run: npm ci
+        working-directory: services/assistant
+      - run: npm run typecheck
+        working-directory: services/assistant
+      # Guard layer, action cards and the eval gates (golden set, numbers, injection, wording,
+      # tx decode) on the deterministic reference model and the adversarial runners.
+      - name: Tests and eval gates
+        run: npx vitest run
+        working-directory: services/assistant
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          TEST_REDIS_URL: redis://localhost:6379
+          REQUIRE_PG: "1"
+          REQUIRE_REDIS: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assistant-eval-report
+          path: services/assistant/evals/out/
+          if-no-files-found: ignore
+
+  # The same gates on the live model. Runs only where the ANTHROPIC_API_KEY secret is set.
+  live-evals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    services:
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            services/assistant/package-lock.json
+            services/txb/package-lock.json
+      - run: npm ci
+        if: env.HAS_KEY == 'true'
+        working-directory: services/txb
+      - run: npm ci
+        if: env.HAS_KEY == 'true'
+        working-directory: services/assistant
+      - name: Live eval gates
+        if: env.HAS_KEY == 'true'
+        run: npx vitest run test/evals.test.ts
+        working-directory: services/assistant
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_LIVE: "1"
+          TEST_REDIS_URL: redis://localhost:6379
+          REQUIRE_REDIS: "1"
+      - uses: actions/upload-artifact@v4
+        if: always() && env.HAS_KEY == 'true'
+        with:
+          name: assistant-live-eval-report
+          path: services/assistant/evals/out/
+          if-no-files-found: ignore

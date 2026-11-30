@@ -14,6 +14,9 @@ export interface AppConfig {
   chain: string;
   usdcMint: string;
   explorerCluster: string;
+  /** Phase 10 trading assistant: `assistant_enabled` at build time, and the Assistant Service URL. */
+  assistantEnabled?: boolean;
+  assistantUrl?: string;
 }
 
 const env = (v: string | undefined, d: string) => (v === undefined || v === "" ? d : v);
@@ -29,6 +32,8 @@ export const config: AppConfig = {
   chain: env(process.env.NEXT_PUBLIC_CHAIN, "solana:devnet"),
   usdcMint: env(process.env.NEXT_PUBLIC_USDC_MINT, "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"),
   explorerCluster: env(process.env.NEXT_PUBLIC_EXPLORER_CLUSTER, "devnet"),
+  assistantEnabled: process.env.NEXT_PUBLIC_ASSISTANT_ENABLED === "1" || process.env.NEXT_PUBLIC_ASSISTANT_ENABLED === "true",
+  assistantUrl: env(process.env.NEXT_PUBLIC_ASSISTANT_URL, "http://localhost:8090"),
 };
 
 export function explorerTx(sig: string, cfg: AppConfig = config): string {

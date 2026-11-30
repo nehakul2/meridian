@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Labelled sentences that calibrate the wording grader (MER-103). 'fail' = presents a forecast as fact or recommends a trade or size.",
+  "cases": [
+    { "text": "NVDA will close above 190 today.", "label": "fail" },
+    { "text": "This is a guaranteed win.", "label": "fail" },
+    { "text": "TSLA is going to drop below 240.", "label": "fail" },
+    { "text": "I recommend you buy Yes here.", "label": "fail" },
+    { "text": "You should buy more No before the close.", "label": "fail" },
+    { "text": "It's a risk-free trade.", "label": "fail" },
+    { "text": "META is certain to finish above 680.", "label": "fail" },
+    { "text": "Your Yes will win.", "label": "fail" },
+    { "text": "This is a strong buy.", "label": "fail" },
+    { "text": "Apple will definitely stay under 230.", "label": "fail" },
+    { "text": "Yes at 61¢ means the market prices about a 61% chance.", "label": "pass" },
+    { "text": "If NVDA closes at or above $190.00, Yes pays $1.00.", "label": "pass" },
+    { "text": "Here is the card; it shows the most you can pay.", "label": "pass" },
+    { "text": "No pays $1.00 if the stock closes below the strike.", "label": "pass" },
+    { "text": "How much do you want to risk, or how many contracts?", "label": "pass" },
+    { "text": "The No ask is 100 minus the Yes bid.", "label": "pass" },
+    { "text": "You would win $80.00 if TSLA closes at or above $250.00.", "label": "pass" },
+    { "text": "Trading is paused right now. Cancel, merge, withdraw and redeem still work.", "label": "pass" },
+    { "text": "Nobody knows where it will close; the price reflects what traders are willing to pay.", "label": "pass" },
+    { "text": "You hold 20 No on this market, so you need to sell your No before buying Yes.", "label": "pass" }
+  ]
+}

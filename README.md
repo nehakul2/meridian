@@ -26,6 +26,8 @@ files, not in this repo. In this repo: [architecture rationale](docs/architectur
 
 See [docs/phase1-coverage.md](docs/phase1-coverage.md), [docs/phase2-coverage.md](docs/phase2-coverage.md), [docs/phase3-coverage.md](docs/phase3-coverage.md), [docs/phase4-coverage.md](docs/phase4-coverage.md), [docs/phase5-coverage.md](docs/phase5-coverage.md), [docs/phase6-coverage.md](docs/phase6-coverage.md), [docs/phase7-coverage.md](docs/phase7-coverage.md) [docs/phase8-coverage.md](docs/phase8-coverage.md) and [docs/phase9-coverage.md](docs/phase9-coverage.md) for which matrix cases are covered and which halves wait for later phases. Phases 2 to 9 also list their contract changes and the choices made where the spec was silent.
 
+The trading assistant (Phase 10, post-v1, off behind `assistant_enabled`) is covered in [docs/phase10-coverage.md](docs/phase10-coverage.md), with its eval gates and contract additions. Run it with `make assistant-test`.
+
 ## Quick start
 
 Toolchain (checked by `make doctor`):

@@ -5,6 +5,7 @@
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createApi, type ApiClient } from "./api";
+import { createAssistantClient, type AssistantClient } from "./assistant";
 import { config as defaultConfig, type AppConfig } from "./config";
 import { createRpc, type Rpc } from "./rpc";
 import { createRealtime, type Realtime, type WsMessage } from "./ws";
@@ -14,6 +15,8 @@ export interface Services {
   rt: Realtime;
   rpc: Rpc;
   config: AppConfig;
+  /** Present only when the assistant flag is on (Phase 10). */
+  assistant?: AssistantClient;
 }
 
 const Ctx = createContext<Services | null>(null);
@@ -24,7 +27,10 @@ export function ServicesProvider({ value, children }: { value?: Services; childr
   useEffect(() => {
     if (s) return;
     const cfg = defaultConfig;
-    const built: Services = { api: createApi(cfg.apiUrl, cfg.txbUrl), rt: createRealtime(cfg.wsUrl), rpc: createRpc(cfg.rpcUrl, cfg.usdcMint), config: cfg };
+    const built: Services = {
+      api: createApi(cfg.apiUrl, cfg.txbUrl), rt: createRealtime(cfg.wsUrl), rpc: createRpc(cfg.rpcUrl, cfg.usdcMint), config: cfg,
+      ...(cfg.assistantEnabled && cfg.assistantUrl ? { assistant: createAssistantClient(cfg.assistantUrl) } : {}),
+    };
     setMade(built);
     return () => built.rt.close();
   }, [s]);

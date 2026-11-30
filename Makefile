@@ -5,7 +5,7 @@ PROGRAM_DIR    := programs/meridian
 IDL            := $(PROGRAM_DIR)/idl/meridian.json
 
 .PHONY: doctor build idl idl-check test test-quick prop fmt clippy automation-test automation-build data-test api-test app-dev app-test \
-	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet monitor-test load-test docs-test agents-test
+	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet monitor-test load-test docs-test agents-test assistant-test assistant-evals
 
 doctor:
 	@./scripts/doctor.sh $(SOLANA_VERSION) $(ANCHOR_VERSION)
@@ -101,3 +101,14 @@ agents-test:
 
 docs-test:
 	cd docs && npm ci && npm test
+
+# Trading assistant (Phase 10, post-v1, behind assistant_enabled). Guard, action cards and the
+# eval gates on the deterministic reference model; assistant-evals adds the live model when
+# ANTHROPIC_API_KEY is set. Needs Postgres and Redis (TEST_DATABASE_URL, TEST_REDIS_URL) or local binaries.
+assistant-test:
+	cd services/txb && npm ci
+	cd services/assistant && npm ci && npm run typecheck && npm test
+
+assistant-evals:
+	cd services/txb && npm ci
+	cd services/assistant && npm ci && EVAL_LIVE=1 npm run evals
