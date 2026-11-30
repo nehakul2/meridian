@@ -1,0 +1,264 @@
+{
+  "environment": "devnet",
+  "agents": [
+    {
+      "agent": "lifecycle-watch",
+      "dbRole": "ops_readonly",
+      "rpcReadOnly": true,
+      "env": [
+        {
+          "name": "AGENT",
+          "value": "lifecycle-watch"
+        },
+        {
+          "name": "AGENT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-readonly-url"
+        },
+        {
+          "name": "AUDIT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-audit-url"
+        },
+        {
+          "name": "REDIS_URL",
+          "secretRef": "meridian-devnet/redis-replica-url"
+        },
+        {
+          "name": "RPC_URL",
+          "secretRef": "meridian-devnet/rpc-readonly-url"
+        },
+        {
+          "name": "API_URL",
+          "value": "http://api:8080"
+        },
+        {
+          "name": "POLL_S",
+          "value": "30"
+        },
+        {
+          "name": "TZ",
+          "value": "America/New_York"
+        },
+        {
+          "name": "OPS_AGENT_TOKEN",
+          "secretRef": "meridian-devnet/agents/lifecycle-watch-token"
+        },
+        {
+          "name": "STATUS_WEBHOOK",
+          "secretRef": "meridian-devnet/agents/status-webhook"
+        }
+      ]
+    },
+    {
+      "agent": "incident",
+      "dbRole": "ops_readonly",
+      "rpcReadOnly": true,
+      "env": [
+        {
+          "name": "AGENT",
+          "value": "incident"
+        },
+        {
+          "name": "AGENT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-readonly-url"
+        },
+        {
+          "name": "AUDIT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-audit-url"
+        },
+        {
+          "name": "REDIS_URL",
+          "secretRef": "meridian-devnet/redis-replica-url"
+        },
+        {
+          "name": "RPC_URL",
+          "secretRef": "meridian-devnet/rpc-readonly-url"
+        },
+        {
+          "name": "API_URL",
+          "value": "http://api:8080"
+        },
+        {
+          "name": "POLL_S",
+          "value": "30"
+        },
+        {
+          "name": "TZ",
+          "value": "America/New_York"
+        },
+        {
+          "name": "OPS_AGENT_TOKEN",
+          "secretRef": "meridian-devnet/agents/incident-token"
+        },
+        {
+          "name": "STATUS_WEBHOOK",
+          "secretRef": "meridian-devnet/agents/status-webhook"
+        }
+      ]
+    },
+    {
+      "agent": "settlement-triage",
+      "dbRole": "ops_readonly",
+      "rpcReadOnly": true,
+      "env": [
+        {
+          "name": "AGENT",
+          "value": "settlement-triage"
+        },
+        {
+          "name": "AGENT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-readonly-url"
+        },
+        {
+          "name": "AUDIT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-audit-url"
+        },
+        {
+          "name": "REDIS_URL",
+          "secretRef": "meridian-devnet/redis-replica-url"
+        },
+        {
+          "name": "RPC_URL",
+          "secretRef": "meridian-devnet/rpc-readonly-url"
+        },
+        {
+          "name": "API_URL",
+          "value": "http://api:8080"
+        },
+        {
+          "name": "POLL_S",
+          "value": "30"
+        },
+        {
+          "name": "TZ",
+          "value": "America/New_York"
+        },
+        {
+          "name": "OPS_AGENT_TOKEN",
+          "secretRef": "meridian-devnet/agents/settlement-triage-token"
+        },
+        {
+          "name": "HERMES_URL",
+          "value": "https://hermes.pyth.network"
+        },
+        {
+          "name": "HERMES_API_KEY",
+          "secretRef": "meridian-devnet/hermes-api-key"
+        },
+        {
+          "name": "CLOSE_REF_URL",
+          "value": "https://api.massive.com"
+        },
+        {
+          "name": "CLOSE_REF_KEY",
+          "secretRef": "meridian-devnet/massive-data-key"
+        },
+        {
+          "name": "TXB_URL",
+          "value": "http://txb:8080"
+        },
+        {
+          "name": "DISPUTE_WALLET",
+          "value": ""
+        },
+        {
+          "name": "STATUS_WEBHOOK",
+          "secretRef": "meridian-devnet/agents/status-webhook"
+        }
+      ]
+    },
+    {
+      "agent": "market-ops",
+      "dbRole": "ops_readonly",
+      "rpcReadOnly": true,
+      "env": [
+        {
+          "name": "AGENT",
+          "value": "market-ops"
+        },
+        {
+          "name": "AGENT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-readonly-url"
+        },
+        {
+          "name": "AUDIT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-audit-url"
+        },
+        {
+          "name": "REDIS_URL",
+          "secretRef": "meridian-devnet/redis-replica-url"
+        },
+        {
+          "name": "RPC_URL",
+          "secretRef": "meridian-devnet/rpc-readonly-url"
+        },
+        {
+          "name": "API_URL",
+          "value": "http://api:8080"
+        },
+        {
+          "name": "POLL_S",
+          "value": "30"
+        },
+        {
+          "name": "TZ",
+          "value": "America/New_York"
+        },
+        {
+          "name": "OPS_AGENT_TOKEN",
+          "secretRef": "meridian-devnet/agents/market-ops-token"
+        },
+        {
+          "name": "STATUS_WEBHOOK",
+          "secretRef": "meridian-devnet/agents/status-webhook"
+        }
+      ]
+    },
+    {
+      "agent": "reconciliation",
+      "dbRole": "ops_readonly",
+      "rpcReadOnly": true,
+      "env": [
+        {
+          "name": "AGENT",
+          "value": "reconciliation"
+        },
+        {
+          "name": "AGENT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-readonly-url"
+        },
+        {
+          "name": "AUDIT_PG_URL",
+          "secretRef": "meridian-devnet/agents/pg-ops-audit-url"
+        },
+        {
+          "name": "REDIS_URL",
+          "secretRef": "meridian-devnet/redis-replica-url"
+        },
+        {
+          "name": "RPC_URL",
+          "secretRef": "meridian-devnet/rpc-readonly-url"
+        },
+        {
+          "name": "API_URL",
+          "value": "http://api:8080"
+        },
+        {
+          "name": "POLL_S",
+          "value": "30"
+        },
+        {
+          "name": "TZ",
+          "value": "America/New_York"
+        },
+        {
+          "name": "OPS_AGENT_TOKEN",
+          "secretRef": "meridian-devnet/agents/reconciliation-token"
+        },
+        {
+          "name": "STATUS_WEBHOOK",
+          "secretRef": "meridian-devnet/agents/status-webhook"
+        }
+      ]
+    }
+  ]
+}

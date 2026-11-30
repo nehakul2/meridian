@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "rootDir": "../..",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "ioredis": ["./node_modules/ioredis/built/index.d.ts"],
+      "pg": ["./node_modules/@types/pg/index.d.ts"]
+    }
+  },
+  "include": ["*.ts", "helpers/*.ts"]
+}

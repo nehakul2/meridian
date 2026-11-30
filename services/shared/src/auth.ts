@@ -62,6 +62,8 @@ export interface JwtClaims {
   iat: number;
   exp: number;
   adm?: boolean;
+  /** Ops agent token (Phase 9): `sub` is `agent:<name>`; draft-only admin routes (MER-90). */
+  ops?: boolean;
 }
 
 const b64url = (b: Buffer | string) => Buffer.from(b).toString("base64url");

@@ -5,7 +5,7 @@ PROGRAM_DIR    := programs/meridian
 IDL            := $(PROGRAM_DIR)/idl/meridian.json
 
 .PHONY: doctor build idl idl-check test test-quick prop fmt clippy automation-test automation-build data-test api-test app-dev app-test \
-	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet monitor-test load-test docs-test
+	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet monitor-test load-test docs-test agents-test
 
 doctor:
 	@./scripts/doctor.sh $(SOLANA_VERSION) $(ANCHOR_VERSION)
@@ -93,6 +93,11 @@ monitor-test:
 load-test: build
 	for d in tests/load scripts services/automation services/indexer services/pg-writer services/api services/txb services/ws; do (cd $$d && npm ci) || exit 1; done
 	cd tests/load && npx vitest run
+
+# Operations agents (Phase 9): manifest key check, then the agent tests on Postgres + Redis.
+agents-test:
+	cd services/agents && npm ci && npm run typecheck && npm run check:manifests
+	cd tests/agents && npm ci && npm run typecheck && npm test
 
 docs-test:
 	cd docs && npm ci && npm test

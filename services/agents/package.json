@@ -1,0 +1,26 @@
+{
+  "name": "@meridian/agents",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Meridian operations agents (Phase 9): policy layer and rule playbooks. Read-only plus unsigned drafts; no keys.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check:manifests": "tsx scripts/check-manifests.ts",
+    "start": "node dist/src/main.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.8.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

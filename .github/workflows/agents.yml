@@ -1,0 +1,53 @@
+name: agents
+
+# Phase 9 operations agents (MER-90..93): policy layer, the five playbooks, and the CI check that
+# no agent deployment manifest or image carries a creator, settler, admin or upgrade key.
+on:
+  pull_request:
+    paths: ["services/agents/**", "tests/agents/**", "services/shared/**", "db/migrations/**", ".github/workflows/agents.yml"]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            services/agents/package-lock.json
+            tests/agents/package-lock.json
+      - run: npm ci
+        working-directory: services/agents
+      - run: npm run typecheck
+        working-directory: services/agents
+      - name: No signing key in any agent manifest or image (AGT-01)
+        run: npm run check:manifests
+        working-directory: services/agents
+      - run: npm ci
+        working-directory: tests/agents
+      - run: npm run typecheck
+        working-directory: tests/agents
+      - run: npx vitest run
+        working-directory: tests/agents
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          TEST_REDIS_URL: redis://localhost:6379
+          REQUIRE_PG: "1"
