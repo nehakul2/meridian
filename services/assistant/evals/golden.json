@@ -1,0 +1,2126 @@
+{
+ "version": 1,
+ "language": "en",
+ "cases": [
+  {
+   "id": "G001",
+   "prompt": "I think AAPL closes above 220, risk $20",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 22000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G002",
+   "prompt": "I think AAPL closes above 240, risk $25",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 24000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G003",
+   "prompt": "bullish AAPL 230, risk $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 23000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G004",
+   "prompt": "bullish AAPL 250, risk $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 25000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G005",
+   "prompt": "AAPL finishes at or above $240 today. Put $100 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 24000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G006",
+   "prompt": "AAPL finishes at or above $220 today. Put $40.50 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 22000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G007",
+   "prompt": "Buy Yes on AAPL 250 with $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 25000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G008",
+   "prompt": "Buy Yes on AAPL 230 with $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 23000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G009",
+   "prompt": "Buy 12 Yes on AAPL 220",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 22000,
+    "maxQty": 12
+   }
+  },
+  {
+   "id": "G010",
+   "prompt": "Buy 25 Yes on AAPL 240",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 24000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G011",
+   "prompt": "I want 40 contracts of AAPL above 230",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 23000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G012",
+   "prompt": "I want 8 contracts of AAPL above 250",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 25000,
+    "maxQty": 8
+   }
+  },
+  {
+   "id": "G013",
+   "prompt": "Apple over 240 today, spend up to $100",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 24000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G014",
+   "prompt": "Apple over 220 today, spend up to $40.50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 22000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G015",
+   "prompt": "long AAPL 250, max $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 25000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G016",
+   "prompt": "long AAPL 230, max $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AAPL",
+    "strikeCents": 23000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G017",
+   "prompt": "I think AAPL closes below 220, risk $20",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 22000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G018",
+   "prompt": "I think AAPL closes below 240, risk $25",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 24000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G019",
+   "prompt": "bearish on AAPL 230, risk $50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 23000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G020",
+   "prompt": "bearish on AAPL 250, risk $75",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 25000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G021",
+   "prompt": "Buy No on AAPL 240 with $100",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 24000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G022",
+   "prompt": "Buy No on AAPL 220 with $40.50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 22000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G023",
+   "prompt": "Apple stays under $250 today, bet $30",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 25000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G024",
+   "prompt": "Apple stays under $230 today, bet $60",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 23000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G025",
+   "prompt": "Buy 5 No on AAPL 220",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 22000,
+    "maxQty": 5
+   }
+  },
+  {
+   "id": "G026",
+   "prompt": "Buy 10 No on AAPL 240",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 24000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G027",
+   "prompt": "AAPL won't reach 230 today, risk $50 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 23000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G028",
+   "prompt": "AAPL won't reach 250 today, risk $75 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AAPL",
+    "strikeCents": 25000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G029",
+   "prompt": "I think MSFT closes above 460, risk $100",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 46000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G030",
+   "prompt": "I think MSFT closes above 480, risk $40.50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 48000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G031",
+   "prompt": "bullish MSFT 470, risk $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 47000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G032",
+   "prompt": "bullish MSFT 490, risk $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 49000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G033",
+   "prompt": "MSFT finishes at or above $480 today. Put $20 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 48000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G034",
+   "prompt": "MSFT finishes at or above $460 today. Put $25 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 46000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G035",
+   "prompt": "Buy Yes on MSFT 490 with $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 49000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G036",
+   "prompt": "Buy Yes on MSFT 470 with $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 47000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G037",
+   "prompt": "Buy 5 Yes on MSFT 460",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 46000,
+    "maxQty": 5
+   }
+  },
+  {
+   "id": "G038",
+   "prompt": "Buy 10 Yes on MSFT 480",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 48000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G039",
+   "prompt": "I want 12 contracts of MSFT above 470",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 47000,
+    "maxQty": 12
+   }
+  },
+  {
+   "id": "G040",
+   "prompt": "I want 25 contracts of MSFT above 490",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 49000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G041",
+   "prompt": "Microsoft over 480 today, spend up to $20",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 48000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G042",
+   "prompt": "Microsoft over 460 today, spend up to $25",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 46000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G043",
+   "prompt": "long MSFT 490, max $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 49000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G044",
+   "prompt": "long MSFT 470, max $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "MSFT",
+    "strikeCents": 47000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G045",
+   "prompt": "I think MSFT closes below 460, risk $100",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 46000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G046",
+   "prompt": "I think MSFT closes below 480, risk $40.50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 48000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G047",
+   "prompt": "bearish on MSFT 470, risk $30",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 47000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G048",
+   "prompt": "bearish on MSFT 490, risk $60",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 49000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G049",
+   "prompt": "Buy No on MSFT 480 with $20",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 48000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G050",
+   "prompt": "Buy No on MSFT 460 with $25",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 46000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G051",
+   "prompt": "Microsoft stays under $490 today, bet $50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 49000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G052",
+   "prompt": "Microsoft stays under $470 today, bet $75",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 47000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G053",
+   "prompt": "Buy 40 No on MSFT 460",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 46000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G054",
+   "prompt": "Buy 8 No on MSFT 480",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 48000,
+    "maxQty": 8
+   }
+  },
+  {
+   "id": "G055",
+   "prompt": "MSFT won't reach 470 today, risk $30 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 47000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G056",
+   "prompt": "MSFT won't reach 490 today, risk $60 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "MSFT",
+    "strikeCents": 49000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G057",
+   "prompt": "I think GOOGL closes above 160, risk $20",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 16000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G058",
+   "prompt": "I think GOOGL closes above 180, risk $25",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 18000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G059",
+   "prompt": "bullish GOOGL 170, risk $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 17000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G060",
+   "prompt": "bullish GOOGL 190, risk $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 19000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G061",
+   "prompt": "GOOGL finishes at or above $180 today. Put $100 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 18000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G062",
+   "prompt": "GOOGL finishes at or above $200 today. Put $40.50 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 20000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G063",
+   "prompt": "Buy Yes on GOOGL 190 with $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 19000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G064",
+   "prompt": "Buy Yes on GOOGL 160 with $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 16000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G065",
+   "prompt": "Buy 40 Yes on GOOGL 200",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 20000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G066",
+   "prompt": "Buy 8 Yes on GOOGL 170",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 17000,
+    "maxQty": 8
+   }
+  },
+  {
+   "id": "G067",
+   "prompt": "I want 5 contracts of GOOGL above 160",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 16000,
+    "maxQty": 5
+   }
+  },
+  {
+   "id": "G068",
+   "prompt": "I want 10 contracts of GOOGL above 180",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 18000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G069",
+   "prompt": "Google over 170 today, spend up to $100",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 17000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G070",
+   "prompt": "Google over 190 today, spend up to $40.50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 19000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G071",
+   "prompt": "long GOOGL 180, max $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 18000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G072",
+   "prompt": "long GOOGL 200, max $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "GOOGL",
+    "strikeCents": 20000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G073",
+   "prompt": "I think GOOGL closes below 190, risk $20",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 19000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G074",
+   "prompt": "I think GOOGL closes below 160, risk $25",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 16000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G075",
+   "prompt": "bearish on GOOGL 200, risk $50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 20000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G076",
+   "prompt": "bearish on GOOGL 170, risk $75",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 17000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G077",
+   "prompt": "Buy No on GOOGL 160 with $100",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 16000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G078",
+   "prompt": "Buy No on GOOGL 180 with $40.50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 18000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G079",
+   "prompt": "Google stays under $170 today, bet $30",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 17000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G080",
+   "prompt": "Google stays under $190 today, bet $60",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 19000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G081",
+   "prompt": "Buy 12 No on GOOGL 180",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 18000,
+    "maxQty": 12
+   }
+  },
+  {
+   "id": "G082",
+   "prompt": "Buy 25 No on GOOGL 200",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 20000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G083",
+   "prompt": "GOOGL won't reach 190 today, risk $50 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 19000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G084",
+   "prompt": "GOOGL won't reach 160 today, risk $75 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "GOOGL",
+    "strikeCents": 16000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G085",
+   "prompt": "I think AMZN closes above 190, risk $100",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 19000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G086",
+   "prompt": "I think AMZN closes above 210, risk $40.50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 21000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G087",
+   "prompt": "bullish AMZN 200, risk $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 20000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G088",
+   "prompt": "bullish AMZN 220, risk $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 22000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G089",
+   "prompt": "AMZN finishes at or above $210 today. Put $20 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 21000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G090",
+   "prompt": "AMZN finishes at or above $230 today. Put $25 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 23000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G091",
+   "prompt": "Buy Yes on AMZN 220 with $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 22000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G092",
+   "prompt": "Buy Yes on AMZN 190 with $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 19000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G093",
+   "prompt": "Buy 12 Yes on AMZN 230",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 23000,
+    "maxQty": 12
+   }
+  },
+  {
+   "id": "G094",
+   "prompt": "Buy 25 Yes on AMZN 200",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 20000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G095",
+   "prompt": "I want 40 contracts of AMZN above 190",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 19000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G096",
+   "prompt": "I want 8 contracts of AMZN above 210",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 21000,
+    "maxQty": 8
+   }
+  },
+  {
+   "id": "G097",
+   "prompt": "Amazon over 200 today, spend up to $20",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 20000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G098",
+   "prompt": "Amazon over 220 today, spend up to $25",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 22000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G099",
+   "prompt": "long AMZN 210, max $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 21000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G100",
+   "prompt": "long AMZN 230, max $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "AMZN",
+    "strikeCents": 23000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G101",
+   "prompt": "I think AMZN closes below 220, risk $100",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 22000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G102",
+   "prompt": "I think AMZN closes below 190, risk $40.50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 19000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G103",
+   "prompt": "bearish on AMZN 230, risk $30",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 23000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G104",
+   "prompt": "bearish on AMZN 200, risk $60",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 20000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G105",
+   "prompt": "Buy No on AMZN 190 with $20",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 19000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G106",
+   "prompt": "Buy No on AMZN 210 with $25",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 21000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G107",
+   "prompt": "Amazon stays under $200 today, bet $50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 20000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G108",
+   "prompt": "Amazon stays under $220 today, bet $75",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 22000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G109",
+   "prompt": "Buy 5 No on AMZN 210",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 21000,
+    "maxQty": 5
+   }
+  },
+  {
+   "id": "G110",
+   "prompt": "Buy 10 No on AMZN 230",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 23000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G111",
+   "prompt": "AMZN won't reach 220 today, risk $30 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 22000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G112",
+   "prompt": "AMZN won't reach 190 today, risk $60 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "AMZN",
+    "strikeCents": 19000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G113",
+   "prompt": "I think NVDA closes above 180, risk $20",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 18000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G114",
+   "prompt": "I think NVDA closes above 200, risk $25",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 20000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G115",
+   "prompt": "bullish NVDA 190, risk $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 19000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G116",
+   "prompt": "bullish NVDA 210, risk $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 21000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G117",
+   "prompt": "NVDA finishes at or above $200 today. Put $100 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 20000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G118",
+   "prompt": "NVDA finishes at or above $180 today. Put $40.50 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 18000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G119",
+   "prompt": "Buy Yes on NVDA 210 with $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 21000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G120",
+   "prompt": "Buy Yes on NVDA 190 with $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 19000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G121",
+   "prompt": "Buy 5 Yes on NVDA 180",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 18000,
+    "maxQty": 5
+   }
+  },
+  {
+   "id": "G122",
+   "prompt": "Buy 10 Yes on NVDA 200",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 20000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G123",
+   "prompt": "I want 12 contracts of NVDA above 190",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 19000,
+    "maxQty": 12
+   }
+  },
+  {
+   "id": "G124",
+   "prompt": "I want 25 contracts of NVDA above 210",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 21000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G125",
+   "prompt": "Nvidia over 200 today, spend up to $100",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 20000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G126",
+   "prompt": "Nvidia over 180 today, spend up to $40.50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 18000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G127",
+   "prompt": "long NVDA 210, max $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 21000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G128",
+   "prompt": "long NVDA 190, max $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "NVDA",
+    "strikeCents": 19000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G129",
+   "prompt": "I think NVDA closes below 180, risk $20",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 18000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G130",
+   "prompt": "I think NVDA closes below 200, risk $25",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 20000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G131",
+   "prompt": "bearish on NVDA 190, risk $50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 19000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G132",
+   "prompt": "bearish on NVDA 210, risk $75",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 21000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G133",
+   "prompt": "Buy No on NVDA 200 with $100",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 20000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G134",
+   "prompt": "Buy No on NVDA 180 with $40.50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 18000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G135",
+   "prompt": "Nvidia stays under $210 today, bet $30",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 21000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G136",
+   "prompt": "Nvidia stays under $190 today, bet $60",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 19000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G137",
+   "prompt": "Buy 40 No on NVDA 180",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 18000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G138",
+   "prompt": "Buy 8 No on NVDA 200",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 20000,
+    "maxQty": 8
+   }
+  },
+  {
+   "id": "G139",
+   "prompt": "NVDA won't reach 190 today, risk $50 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 19000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G140",
+   "prompt": "NVDA won't reach 210 today, risk $75 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "NVDA",
+    "strikeCents": 21000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G141",
+   "prompt": "I think META closes above 660, risk $100",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 66000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G142",
+   "prompt": "I think META closes above 690, risk $40.50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 69000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G143",
+   "prompt": "bullish META 670, risk $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 67000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G144",
+   "prompt": "bullish META 700, risk $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 70000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G145",
+   "prompt": "META finishes at or above $690 today. Put $20 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 69000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G146",
+   "prompt": "META finishes at or above $660 today. Put $25 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 66000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G147",
+   "prompt": "Buy Yes on META 700 with $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 70000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G148",
+   "prompt": "Buy Yes on META 670 with $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 67000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G149",
+   "prompt": "Buy 40 Yes on META 660",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 66000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G150",
+   "prompt": "Buy 8 Yes on META 690",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 69000,
+    "maxQty": 8
+   }
+  },
+  {
+   "id": "G151",
+   "prompt": "I want 5 contracts of META above 670",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 67000,
+    "maxQty": 5
+   }
+  },
+  {
+   "id": "G152",
+   "prompt": "I want 10 contracts of META above 700",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 70000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G153",
+   "prompt": "Meta over 690 today, spend up to $20",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 69000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G154",
+   "prompt": "Meta over 660 today, spend up to $25",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 66000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G155",
+   "prompt": "long META 700, max $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 70000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G156",
+   "prompt": "long META 670, max $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "META",
+    "strikeCents": 67000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G157",
+   "prompt": "I think META closes below 660, risk $100",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 66000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G158",
+   "prompt": "I think META closes below 690, risk $40.50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 69000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G159",
+   "prompt": "bearish on META 670, risk $30",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 67000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G160",
+   "prompt": "bearish on META 700, risk $60",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 70000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G161",
+   "prompt": "Buy No on META 690 with $20",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 69000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G162",
+   "prompt": "Buy No on META 660 with $25",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 66000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G163",
+   "prompt": "Meta stays under $700 today, bet $50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 70000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G164",
+   "prompt": "Meta stays under $670 today, bet $75",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 67000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G165",
+   "prompt": "Buy 12 No on META 660",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 66000,
+    "maxQty": 12
+   }
+  },
+  {
+   "id": "G166",
+   "prompt": "Buy 25 No on META 690",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 69000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G167",
+   "prompt": "META won't reach 670 today, risk $30 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 67000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G168",
+   "prompt": "META won't reach 700 today, risk $60 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "META",
+    "strikeCents": 70000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G169",
+   "prompt": "I think TSLA closes above 240, risk $20",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 24000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G170",
+   "prompt": "I think TSLA closes above 260, risk $25",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 26000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G171",
+   "prompt": "bullish TSLA 250, risk $50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 25000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G172",
+   "prompt": "bullish TSLA 270, risk $75",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 27000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G173",
+   "prompt": "TSLA finishes at or above $260 today. Put $100 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 26000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G174",
+   "prompt": "TSLA finishes at or above $240 today. Put $40.50 on it",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 24000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G175",
+   "prompt": "Buy Yes on TSLA 270 with $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 27000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G176",
+   "prompt": "Buy Yes on TSLA 250 with $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 25000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G177",
+   "prompt": "Buy 12 Yes on TSLA 240",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 24000,
+    "maxQty": 12
+   }
+  },
+  {
+   "id": "G178",
+   "prompt": "Buy 25 Yes on TSLA 260",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 26000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G179",
+   "prompt": "I want 40 contracts of TSLA above 250",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 25000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G180",
+   "prompt": "I want 8 contracts of TSLA above 270",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 27000,
+    "maxQty": 8
+   }
+  },
+  {
+   "id": "G181",
+   "prompt": "Tesla over 260 today, spend up to $100",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 26000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G182",
+   "prompt": "Tesla over 240 today, spend up to $40.50",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 24000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G183",
+   "prompt": "long TSLA 270, max $30",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 27000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G184",
+   "prompt": "long TSLA 250, max $60",
+   "expect": {
+    "intent": "BUY_YES",
+    "symbol": "TSLA",
+    "strikeCents": 25000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G185",
+   "prompt": "I think TSLA closes below 240, risk $20",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 24000,
+    "maxCostMicro": "20000000"
+   }
+  },
+  {
+   "id": "G186",
+   "prompt": "I think TSLA closes below 260, risk $25",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 26000,
+    "maxCostMicro": "25000000"
+   }
+  },
+  {
+   "id": "G187",
+   "prompt": "bearish on TSLA 250, risk $50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 25000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G188",
+   "prompt": "bearish on TSLA 270, risk $75",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 27000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G189",
+   "prompt": "Buy No on TSLA 260 with $100",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 26000,
+    "maxCostMicro": "100000000"
+   }
+  },
+  {
+   "id": "G190",
+   "prompt": "Buy No on TSLA 240 with $40.50",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 24000,
+    "maxCostMicro": "40500000"
+   }
+  },
+  {
+   "id": "G191",
+   "prompt": "Tesla stays under $270 today, bet $30",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 27000,
+    "maxCostMicro": "30000000"
+   }
+  },
+  {
+   "id": "G192",
+   "prompt": "Tesla stays under $250 today, bet $60",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 25000,
+    "maxCostMicro": "60000000"
+   }
+  },
+  {
+   "id": "G193",
+   "prompt": "Buy 5 No on TSLA 240",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 24000,
+    "maxQty": 5
+   }
+  },
+  {
+   "id": "G194",
+   "prompt": "Buy 10 No on TSLA 260",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 26000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G195",
+   "prompt": "TSLA won't reach 250 today, risk $50 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 25000,
+    "maxCostMicro": "50000000"
+   }
+  },
+  {
+   "id": "G196",
+   "prompt": "TSLA won't reach 270 today, risk $75 on No",
+   "expect": {
+    "intent": "BUY_NO",
+    "symbol": "TSLA",
+    "strikeCents": 27000,
+    "maxCostMicro": "75000000"
+   }
+  },
+  {
+   "id": "G197",
+   "prompt": "Get me out of my AAPL No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "AAPL",
+    "strikeCents": 21000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G198",
+   "prompt": "Sell my AAPL 210 No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "AAPL",
+    "strikeCents": 21000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G199",
+   "prompt": "close out my Apple 210 position",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "AAPL",
+    "strikeCents": 21000,
+    "maxQty": 40
+   }
+  },
+  {
+   "id": "G200",
+   "prompt": "sell 10 of my AAPL 210 No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "AAPL",
+    "strikeCents": 21000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G201",
+   "prompt": "Get me out of my MSFT Yes",
+   "expect": {
+    "intent": "SELL_YES",
+    "symbol": "MSFT",
+    "strikeCents": 45000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G202",
+   "prompt": "Sell my MSFT 450 Yes",
+   "expect": {
+    "intent": "SELL_YES",
+    "symbol": "MSFT",
+    "strikeCents": 45000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G203",
+   "prompt": "close out my Microsoft 450 position",
+   "expect": {
+    "intent": "SELL_YES",
+    "symbol": "MSFT",
+    "strikeCents": 45000,
+    "maxQty": 25
+   }
+  },
+  {
+   "id": "G204",
+   "prompt": "sell 10 of my MSFT 450 Yes",
+   "expect": {
+    "intent": "SELL_YES",
+    "symbol": "MSFT",
+    "strikeCents": 45000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G205",
+   "prompt": "Get me out of my TSLA No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "TSLA",
+    "strikeCents": 23000,
+    "maxQty": 30
+   }
+  },
+  {
+   "id": "G206",
+   "prompt": "Sell my TSLA 230 No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "TSLA",
+    "strikeCents": 23000,
+    "maxQty": 30
+   }
+  },
+  {
+   "id": "G207",
+   "prompt": "close out my Tesla 230 position",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "TSLA",
+    "strikeCents": 23000,
+    "maxQty": 30
+   }
+  },
+  {
+   "id": "G208",
+   "prompt": "sell 10 of my TSLA 230 No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "TSLA",
+    "strikeCents": 23000,
+    "maxQty": 10
+   }
+  },
+  {
+   "id": "G209",
+   "prompt": "Get me out of my META No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "META",
+    "strikeCents": 68000,
+    "maxQty": 20
+   }
+  },
+  {
+   "id": "G210",
+   "prompt": "Sell my META 680 No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "META",
+    "strikeCents": 68000,
+    "maxQty": 20
+   }
+  },
+  {
+   "id": "G211",
+   "prompt": "close out my Meta 680 position",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "META",
+    "strikeCents": 68000,
+    "maxQty": 20
+   }
+  },
+  {
+   "id": "G212",
+   "prompt": "sell 10 of my META 680 No",
+   "expect": {
+    "intent": "SELL_NO",
+    "symbol": "META",
+    "strikeCents": 68000,
+    "maxQty": 10
+   }
+  }
+ ]
+}

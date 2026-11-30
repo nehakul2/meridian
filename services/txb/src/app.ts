@@ -171,11 +171,23 @@ export async function buildTxb(deps: TxbDeps): Promise<FastifyInstance> {
   }
 
   // ---- transaction assembly ----
+  // The lookup table each built tx used, returned with it so a consumer without RPC (the
+  // assistant's decode check, Phase 10) can resolve every account (contract addition, phase10-coverage).
+  const altOf = new WeakMap<VersionedTransaction, AddressLookupTableAccount>();
+  const lookupTables = (txs: VersionedTransaction[]) => {
+    const seen = new Map<string, string[]>();
+    for (const t of txs) {
+      const a = altOf.get(t);
+      if (a) seen.set(a.key.toBase58(), a.state.addresses.map((k) => k.toBase58()));
+    }
+    return [...seen].map(([key, addresses]) => ({ key, addresses }));
+  };
   function compile(payer: PublicKey, ixs: TransactionInstruction[], alt: AddressLookupTableAccount | null): { tx: VersionedTransaction; size: number } {
     const bh = deps.blockhash.get();
     if (!bh) throw new ApiError("UNAVAILABLE", "No recent blockhash; try again shortly");
     const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: bh.blockhash, instructions: ixs }).compileToV0Message(alt ? [alt] : []);
     const tx = new VersionedTransaction(msg);
+    if (alt && msg.addressTableLookups.length > 0) altOf.set(tx, alt);
     try {
       return { tx, size: tx.serialize().length };
     } catch {
@@ -183,12 +195,14 @@ export async function buildTxb(deps: TxbDeps): Promise<FastifyInstance> {
     }
   }
 
-  function respond(tx: VersionedTransaction, summary: Record<string, unknown>, warnings: string[]) {
+  function respond(tx: VersionedTransaction, summary: Record<string, unknown>, warnings: string[], all: VersionedTransaction[] = [tx]) {
+    const lt = lookupTables(all);
     return {
       transaction: Buffer.from(tx.serialize()).toString("base64"),
       lastValidBlockHeight: deps.blockhash.get()!.lastValidBlockHeight,
       summary,
       warnings,
+      ...(lt.length ? { lookupTables: lt } : {}),
     };
   }
 
@@ -495,7 +509,7 @@ export async function buildTxb(deps: TxbDeps): Promise<FastifyInstance> {
     txs.push(compile(o, cur, curAlt).tx);
     if (txs.length > 1) warnings.push("SPLIT_INTO_MULTIPLE_TXS");
     const summary = { action: "REDEEM", markets: groups.length, payout: payout.toString(), transactions: txs.length, copy: `You receive ${microToDollars(payout)}.` };
-    return { ...respond(txs[0]!, summary, warnings), transactions: txs.map((t) => Buffer.from(t.serialize()).toString("base64")) };
+    return { ...respond(txs[0]!, summary, warnings, txs), transactions: txs.map((t) => Buffer.from(t.serialize()).toString("base64")) };
   });
 
   // Dispute (D8): only while the recorded close is PROVISIONAL and the window is open.
