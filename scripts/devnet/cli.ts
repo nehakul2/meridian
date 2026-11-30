@@ -11,6 +11,7 @@
  *   PROGRAM_KEYPAIR    keypair of the program id in declare_id! (default target/deploy/meridian-keypair.json)
  *   KEYS_DIR           role keys, generated once (default .devnet/keys)
  *   HERMES_URL         default https://hermes.pyth.network
+ *   HERMES_API_KEY     Pyth Hermes API key, sent as a bearer token (Hermes answers 401 without one)
  *   FEEDS_FILE         optional JSON {"AAPL": "<feed id hex>", ...}; otherwise resolved from Hermes
  *   TICKER, DATE, TRADE_WINDOW_S   lifecycle options (default AAPL, first free date, 240 s)
  *   GITHUB_TOKEN + GITHUB_REPOSITORY   release tickets as GitHub issues (else .devnet/tickets/*.md)
@@ -75,7 +76,7 @@ export async function main(argv: string[]): Promise<number> {
   }
   const url = env("DEVNET_RPC_URL", "https://api.devnet.solana.com");
   const devnetDir = resolve(root, env("DEVNET_DIR", ".devnet"));
-  const hermes = new HermesOracle({ baseUrl: env("HERMES_URL", "https://hermes.pyth.network") });
+  const hermes = new HermesOracle({ baseUrl: env("HERMES_URL", "https://hermes.pyth.network"), apiKey: process.env.HERMES_API_KEY });
   const deployerPath = resolve(root, env("DEPLOYER_KEYPAIR", join(homedir(), ".config/solana/id.json")));
   const programKeypairPath = resolve(root, env("PROGRAM_KEYPAIR", "target/deploy/meridian-keypair.json"));
   const cluster = new RpcCluster(url, hermes, new SolanaCliDeployer({

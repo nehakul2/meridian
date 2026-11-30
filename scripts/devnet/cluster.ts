@@ -44,14 +44,17 @@ export interface Cluster {
 
 export class HermesOracle extends HermesClient implements CloseOracle {
   private readonly baseUrl: string;
-  constructor(opts: { baseUrl: string }) {
-    super({ baseUrl: opts.baseUrl, timeoutMs: 10_000 });
+  constructor(opts: { baseUrl: string; apiKey?: string }) {
+    super({ baseUrl: opts.baseUrl, timeoutMs: 10_000, apiKey: opts.apiKey });
     this.baseUrl = opts.baseUrl.replace(/\/$/, "");
   }
 
   async latest(feedIdHex: string): Promise<HermesUpdate | null> {
     const feed = feedIdHex.replace(/^0x/, "");
-    const r = await fetch(`${this.baseUrl}/v2/updates/price/latest?ids[]=${feed}&encoding=base64&parsed=true`);
+    const r = await fetch(`${this.baseUrl}/v2/updates/price/latest?ids[]=${feed}&encoding=base64&parsed=true`, { headers: this.headers });
+    if (r.status === 401) throw new Error("Hermes HTTP 401: set HERMES_API_KEY to a Pyth Hermes API key");
+    // 403 comes back as "Not entitled: feed <id>": the key was sent but its plan does not cover this feed.
+    if (r.status === 403) throw new Error(`Hermes HTTP 403 (${(await r.text()).slice(0, 200)}): the key's Pyth plan does not include this feed`);
     if (!r.ok) return null;
     const body = (await r.json()) as { parsed?: { price: { price: string; conf: string; expo: number; publish_time: number } }[]; binary?: { data: string[] } };
     const p = body.parsed?.[0];
@@ -66,7 +69,7 @@ export class HermesOracle extends HermesClient implements CloseOracle {
   async equityFeedIds(symbols: string[]): Promise<Record<string, string>> {
     const out: Record<string, string> = {};
     for (const s of symbols) {
-      const r = await fetch(`${this.baseUrl}/v2/price_feeds?query=${encodeURIComponent(s)}&asset_type=equity`);
+      const r = await fetch(`${this.baseUrl}/v2/price_feeds?query=${encodeURIComponent(s)}&asset_type=equity`, { headers: this.headers });
       if (!r.ok) throw new Error(`Hermes price_feeds ${s}: HTTP ${r.status}`);
       const feeds = (await r.json()) as { id: string; attributes: { symbol?: string } }[];
       const f = feeds.find((x) => x.attributes.symbol === `Equity.US.${s}/USD`);

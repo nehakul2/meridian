@@ -28,11 +28,14 @@ export class HermesClient implements HermesApi {
   private readonly base: string;
   private readonly fetchFn: FetchLike;
   private readonly timeoutMs: number;
+  /** Sent as `Authorization: Bearer <key>`; Pyth's Hermes answers 401 without one. */
+  protected readonly headers: Record<string, string> | undefined;
 
-  constructor(opts: { baseUrl: string; timeoutMs?: number; fetch?: FetchLike }) {
+  constructor(opts: { baseUrl: string; timeoutMs?: number; fetch?: FetchLike; apiKey?: string }) {
     this.base = opts.baseUrl.replace(/\/$/, "");
     this.fetchFn = opts.fetch ?? fetch;
     this.timeoutMs = opts.timeoutMs ?? 5_000;
+    this.headers = opts.apiKey ? { authorization: `Bearer ${opts.apiKey}` } : undefined;
   }
 
   async updateAtOrAfter(feedIdHex: string, targetTime: number): Promise<HermesUpdate | null> {
@@ -43,7 +46,7 @@ export class HermesClient implements HermesApi {
         "hermes",
         this.fetchFn,
         `${this.base}/v2/updates/price/${targetTime}?ids[]=${feed}&encoding=base64&parsed=true`,
-        { timeoutMs: this.timeoutMs, what: "price update" },
+        { timeoutMs: this.timeoutMs, headers: this.headers, what: "price update" },
       )) as Record<string, any>;
     } catch (e) {
       if (e instanceof NotFound) return null;

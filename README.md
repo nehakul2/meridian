@@ -118,7 +118,9 @@ before generating a key or sending a transaction. You need:
   most comes back),
 - the keypair for the program id in the committed IDL as `PROGRAM_KEYPAIR`, or a new one switched
   in with `scripts/devnet/set-program-id.sh <keypair.json>` (rewrites `declare_id!`, `Anchor.toml`
-  and the IDL, then rebuilds).
+  and the IDL, then rebuilds),
+- a Pyth Hermes API key as `HERMES_API_KEY` for the lifecycle and release runs (Hermes answers
+  401 without one).
 
 Role keys (admin, market creator, settler, automation payer) are generated under `.devnet/` on
 the first run and must be kept: Config records them.

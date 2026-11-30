@@ -25,5 +25,10 @@
     "litesvm": "^0.8.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "jito-ts": {
+      "rpc-websockets": "7.5.1"
+    }
   }
 }
