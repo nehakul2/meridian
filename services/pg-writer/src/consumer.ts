@@ -108,7 +108,16 @@ export class StreamConsumer {
   async poll(blockMs = 0, count = 500): Promise<number> {
     await this.ensureGroup();
     const entries = await this.read(">", count, blockMs);
-    return this.process(entries);
+    try {
+      return await this.process(entries);
+    } catch (e) {
+      // The failed entries stay pending for this consumer. Re-read them (oldest first) on the
+      // next poll instead of only after a restart: ">" never returns them again, and the gap
+      // backfill cannot help because the Indexer's dedupe sees them already in the stream.
+      this.started = false;
+      this.partial = null;
+      throw e;
+    }
   }
 
   /** Polls until the stream has nothing new. */

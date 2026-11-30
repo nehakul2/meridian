@@ -87,6 +87,27 @@ describe("pg-writer consumer", () => {
     expect(cur[0].last_stream_id).toBe((await redis.xrevrange(STREAM_KEY, "+", "-", "COUNT", 1))[0]![0]);
   });
 
+  it("a batch that fails to write is retried on the next poll, not stranded until a restart", async () => {
+    if (!ready()) return;
+    const { redis, writer, consumer } = setup();
+    await push(redis, events);
+    // First write fails the way a missing tickers row did on devnet (FK violation).
+    const real = writer.handle.bind(writer);
+    let fail = true;
+    writer.handle = async (...a: Parameters<PgWriter["handle"]>) => {
+      if (fail) {
+        fail = false;
+        throw new Error("insert or update on table \"ticker_days\" violates foreign key constraint");
+      }
+      return real(...a);
+    };
+    await expect(consumer.poll()).rejects.toThrow(/foreign key/);
+    await consumer.drain();
+    const got = named(await dumpTables(db!.pool));
+    expect(got).toEqual(JSON.parse(readFileSync(GOLDEN, "utf8")));
+    expect(Number((await redis.xpending(STREAM_KEY, "pgw"))[0])).toBe(0);
+  });
+
   it("IDX-03 the same events delivered twice (and the stream replayed) leave every table identical", async () => {
     if (!ready()) return;
     const { redis, consumer, writer } = setup();

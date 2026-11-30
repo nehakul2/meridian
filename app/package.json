@@ -12,7 +12,7 @@
     "build": "next build",
     "start": "npx http-server out -p 3000 -s",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run",
     "stub": "tsx dev/stub-server.ts",
     "e2e": "playwright test --trace retain-on-failure",
     "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts"

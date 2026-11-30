@@ -58,11 +58,17 @@ npm test                                 # unit, Postgres and LiteSVM suites (~8
 node dist/src/main.js migrate            # apply db/migrations (DATABASE_URL)
 node dist/src/main.js calendar-load 2027 # fill trading_calendar for a year
 node dist/src/main.js run SETTLE 2026-11-25   # manual rerun of an idempotent job
+node dist/src/main.js tickers-load ../../deployments/devnet.json   # fill tickers (TICKERS=TSLA enables only those)
 node dist/src/main.js                    # scheduler loop
 ```
 
 Configuration is in `.env.example` (own RPC endpoint and keys: fee payer, `market_creator`,
-`settler`; never admin). `services/automation/Dockerfile` builds the deployment image.
+`settler`; never admin).
+
+On devnet without Massive and Databento keys, set `CLOSE_SOURCE=pyth`: the official close is the
+first Pyth update at or after the session close (rounded to cents), strikes use realized vol only, and
+there is no corporate-action feed. It refuses to start on any cluster but devnet. With a free Pyth plan,
+enable only the tickers it covers (`TICKERS=TSLA` on `tickers-load`). `services/automation/Dockerfile` builds the deployment image.
 
 ### Indexer and PG Writer (Phase 5)
 
@@ -77,6 +83,7 @@ npm test                                 # decoder, Redis projector, leader / fa
 npm run fixture:record                   # re-record test/fixtures/day.json (needs make build and
                                          # services/automation's node_modules), then UPDATE_GOLDEN=1 npm test
 node dist/indexer/src/main.js            # RPC_URL, REDIS_URL, DATABASE_URL; active or standby
+node dist/indexer/src/prices.js          # live underlying prices from Hermes (HERMES_API_KEY), display only
 cd ../pg-writer
 npm test                                 # consumer (gap, reorg, replay, lag) and positions (~6 s)
 node dist/pg-writer/src/main.js          # REDIS_URL, DATABASE_URL, MARKET_CREATOR

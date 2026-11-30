@@ -448,6 +448,28 @@ function bn(v: number | bigint): BN {
 // ---- RPC transport ----
 
 /** RPC sender: v0 transactions, compute budget, fresh blockhash and raised fee on expiry (SJ-08). */
+const RATE_LIMITED = /\b429\b|rate limit/i;
+
+/**
+ * Retries an RPC call that a shared or public endpoint rejected with 429, with capped backoff
+ * (0.5 s doubling to 8 s, about 30 s in all). Any other error is thrown at once.
+ */
+export async function withRateLimitRetry<T>(
+  f: () => Promise<T>,
+  o: { attempts?: number; baseMs?: number; capMs?: number; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<T> {
+  const attempts = o.attempts ?? 7;
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  for (let i = 0; ; i++) {
+    try {
+      return await f();
+    } catch (e) {
+      if (i + 1 >= attempts || !RATE_LIMITED.test(String((e as Error)?.message ?? e))) throw e;
+      await sleep(Math.min(o.capMs ?? 8_000, (o.baseMs ?? 500) * 2 ** i));
+    }
+  }
+}
+
 export class RpcSender implements TxSender {
   constructor(
     private readonly conn: Connection,
@@ -459,7 +481,7 @@ export class RpcSender implements TxSender {
     const attempts = this.o.maxAttempts ?? 4;
     let last: unknown;
     for (let i = 0; i < attempts; i++) {
-      const { blockhash, lastValidBlockHeight } = await this.conn.getLatestBlockhash("confirmed");
+      const { blockhash, lastValidBlockHeight } = await withRateLimitRetry(() => this.conn.getLatestBlockhash("confirmed"));
       const all = [
         ComputeBudgetProgram.setComputeUnitLimit({ units: opts.computeUnits ?? 400_000 }),
         ...(fee > 0 ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: fee })] : []),
@@ -470,7 +492,7 @@ export class RpcSender implements TxSender {
       const tx = new VersionedTransaction(msg);
       tx.sign(signers);
       try {
-        const sig = await this.conn.sendRawTransaction(tx.serialize(), { maxRetries: 0 });
+        const sig = await withRateLimitRetry(() => this.conn.sendRawTransaction(tx.serialize(), { maxRetries: 0 }));
         const res = await this.conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
         if (res.value.err) throw parseProgramError(res.value.err) ?? new ChainError(JSON.stringify(res.value.err), false);
         return sig;
