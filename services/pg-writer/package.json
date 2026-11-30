@@ -10,7 +10,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
+    "test": "TZ=UTC vitest run",
     "start": "node dist/pg-writer/src/main.js"
   },
   "dependencies": {

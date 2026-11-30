@@ -6,6 +6,11 @@
  *   node dist/src/main.js                 run the scheduler loop
  *   node dist/src/main.js calendar-load Y load trading_calendar for year Y
  *   node dist/src/main.js run JOB DATE    manual rerun of an idempotent job
+ *   node dist/src/main.js tickers-load F  upsert tickers from F ({"tickers": {SYM: feedHex}},
+ *                                         e.g. deployments/devnet.json); TICKERS=A,B enables only those
+ *
+ * CLOSE_SOURCE=pyth (devnet only): the official close comes from Pyth instead of Massive and
+ * Databento, with no implied-vol or corporate-action feed. See vendors/pythClose.ts.
  */
 import {
   AddressLookupTableProgram, Connection, Keypair, PublicKey,
@@ -31,6 +36,9 @@ import type { JobName } from "./store/types.js";
 import { systemClock } from "./time.js";
 import { DatabentoClient } from "./vendors/databento.js";
 import { MassiveClient } from "./vendors/massive.js";
+import { PythCloseSource } from "./vendors/pythClose.js";
+
+const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 
 function env(name: string, fallback?: string): string {
   const v = process.env[name] ?? fallback;
@@ -89,6 +97,21 @@ async function main() {
     log.info("calendar loaded", { year, tradingDays: n });
     return pool.end();
   }
+  if (cmd === "tickers-load") {
+    const doc = JSON.parse(readFileSync(env("FILE", a1), "utf8")) as { tickers?: Record<string, string> } & Record<string, unknown>;
+    const map = (doc.tickers ?? doc) as Record<string, string>;
+    const only = process.env.TICKERS ? new Set(process.env.TICKERS.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean)) : null;
+    for (const [symbol, feed] of Object.entries(map)) {
+      if (!/^(0x)?[0-9a-fA-F]{64}$/.test(feed)) throw new Error(`${symbol}: feed id must be 32 bytes of hex`);
+      await pool.query(
+        `INSERT INTO tickers (symbol, pyth_feed_id, enabled) VALUES ($1, decode($2, 'hex'), $3)
+         ON CONFLICT (symbol) DO UPDATE SET pyth_feed_id = EXCLUDED.pyth_feed_id, enabled = EXCLUDED.enabled`,
+        [symbol, feed.replace(/^0x/, ""), only ? only.has(symbol) : true],
+      );
+    }
+    log.info("tickers loaded", { tickers: Object.keys(map), enabled: only ? [...only] : "all" });
+    return pool.end();
+  }
 
   const conn = new Connection(env("AUTOMATION_RPC_URL"), "confirmed");
   const payer = keypair(env("AUTOMATION_PAYER_KEYPAIR"));
@@ -98,14 +121,27 @@ async function main() {
     settler: process.env.SETTLER_KEYPAIR ? keypair(process.env.SETTLER_KEYPAIR) : undefined,
   }, { priorityMicroLamports: Number(process.env.PRIORITY_MICROLAMPORTS ?? 0) });
 
-  const massive = new MassiveClient({ apiKey: env("MASSIVE_API_KEY"), baseUrl: process.env.MASSIVE_BASE_URL });
-  const databento = new DatabentoClient({ apiKey: env("DATABENTO_API_KEY"), dataset: process.env.DATABENTO_DATASET });
   const redis = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL) : null;
   const calendar = new TradingCalendar(await store.calendarRows());
+  const hermes = new HermesClient({ baseUrl: env("HERMES_URL", "https://hermes.pyth.network"), apiKey: process.env.HERMES_API_KEY });
+  let vendors: Pick<Deps, "closes" | "iv" | "corp">;
+  if (process.env.CLOSE_SOURCE === "pyth") {
+    const genesis = await conn.getGenesisHash();
+    if (genesis !== DEVNET_GENESIS) throw new Error(`CLOSE_SOURCE=pyth is devnet only; this cluster's genesis is ${genesis}`);
+    const feedOf = async (symbol: string) => (await store.enabledTickers()).find((t) => t.symbol === symbol)?.pythFeedId ?? null;
+    vendors = {
+      closes: { massive: new PythCloseSource("MASSIVE", hermes, calendar, feedOf), databento: new PythCloseSource("DATABENTO", hermes, calendar, feedOf) },
+      iv: null, corp: null,
+    };
+    log.warn("CLOSE_SOURCE=pyth: devnet fallback, official close from Pyth, no IV or corporate-action feed", {});
+  } else {
+    const massive = new MassiveClient({ apiKey: env("MASSIVE_API_KEY"), baseUrl: process.env.MASSIVE_BASE_URL });
+    const databento = new DatabentoClient({ apiKey: env("DATABENTO_API_KEY"), dataset: process.env.DATABENTO_DATASET });
+    vendors = { closes: { massive, databento }, iv: massive, corp: massive };
+  }
   const deps: Deps = {
     store, chain, calendar, clock: systemClock, log, alerter: new Alerter(store, log),
-    hermes: new HermesClient({ baseUrl: env("HERMES_URL", "https://hermes.pyth.network"), apiKey: process.env.HERMES_API_KEY }),
-    closes: { massive, databento }, iv: massive, corp: massive,
+    hermes, ...vendors,
     poster: new PythReceiverPoster(conn), alt: new RpcAltManager(conn, chain), kv: redis ? new RedisKv(redis) : null,
   };
   const history = new RpcChainHistory(conn);
