@@ -79,9 +79,13 @@ Still open from the matrix: UI halves (Phase 7) and load (SCL-*, Phase 8).
 ## Not wired yet
 
 - **`md:jobreq`** is written by `POST /v1/admin/jobs/:job/run`; Automation has no consumer yet.
-- **`md:bal`** and **`md:px`** are read by the gateway and Tx Builder, but nothing subscribes to the
-  token accounts or Hermes for them yet. Until then `INSUFFICIENT_BALANCE` is only checked when
-  `md:bal` exists, and the program remains the final check.
+- **`md:bal`** and **`md:px`** are read by the gateway and Tx Builder. `md:px` is fed by the
+  Indexer's price poller (`services/indexer/src/prices.ts`). `md:bal` is fed by the balance feeder
+  (`services/indexer/src/balances.ts`, added after Phase 10): the gateway adds each authenticated
+  wallet to `md:balwatch` (ZSET, score = last auth), and the feeder reads those wallets' USDC
+  accounts every 5 s and writes changes through `Projector.applyBalance`. `INSUFFICIENT_BALANCE` is
+  still only checked when `md:bal` exists (a wallet that never opened the WS has none), and the
+  program remains the final check.
 - **`resyncBook`** in the Indexer rebuilds the snapshot but not `md:book:{m}:ord`; a full market
   rebuild does.
 

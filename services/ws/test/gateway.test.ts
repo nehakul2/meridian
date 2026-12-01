@@ -129,6 +129,9 @@ describe("ws gateway", () => {
     c.send({ op: "auth", token: tok(U.bob) });
     expect(await c.waitFor((m) => m.type === "auth_ok")).toMatchObject({ owner: U.bob });
     expect(await c.waitFor((m) => m.type === "balance")).toMatchObject({ channel: "user", usdc: "9000000" });
+    // A failed auth never watches the wallet; a good one asks the balance feeder to (md:balwatch).
+    expect(await redis.zscore(K.balWatch, U.bob)).not.toBeNull();
+    expect(await redis.zcard(K.balWatch)).toBe(1);
     c.send({ op: "subscribe", channels: ["user"] });
     await c.waitFor((m) => m.type === "subscribed");
     // Real fills: carol's Buy No hits bob's bid; bob gets his fill, order and position, never carol's.
