@@ -49,6 +49,10 @@ export interface Store {
   getAction(id: string): Promise<ActionRow | null>;
   updateAction(id: string, patch: Partial<Pick<ActionRow, "status" | "signature" | "summary" | "tx" | "lastValidBlockHeight" | "updatedAt">>): Promise<void>;
   addFeedback(f: { messageId: number; owner: string; rating: 1 | -1; comment: string | null; now: number }): Promise<void>;
+  /** SUBMITTED actions whose signature is in `sigs` → LANDED. Returns the action ids moved. */
+  landSubmitted(sigs: string[], now: number): Promise<string[]>;
+  /** LANDED actions whose signature was dropped by a fork → back to SUBMITTED. Returns the ids moved. */
+  unlandDropped(sigs: string[], now: number): Promise<string[]>;
   raiseAlert(a: { severity: "INFO" | "WARN" | "PAGE"; code: string; symbol: string | null; message: string }): Promise<void>;
 }
 
@@ -126,6 +130,22 @@ export class PgStore implements Store {
     add("updated_at", ts(p.updatedAt ?? Math.floor(Date.now() / 1000)));
     await this.db.query(`UPDATE assistant_actions SET ${sets.join(", ")} WHERE id = $1`, vals);
   }
+  async landSubmitted(sigs: string[], now: number) {
+    if (sigs.length === 0) return [];
+    const r = await this.db.query<{ id: string }>(
+      "UPDATE assistant_actions SET status = 'LANDED', updated_at = $2 WHERE signature = ANY($1::text[]) AND status = 'SUBMITTED' RETURNING id",
+      [sigs, ts(now)],
+    );
+    return r.rows.map((x) => x.id);
+  }
+  async unlandDropped(sigs: string[], now: number) {
+    if (sigs.length === 0) return [];
+    const r = await this.db.query<{ id: string }>(
+      "UPDATE assistant_actions SET status = 'SUBMITTED', updated_at = $2 WHERE signature = ANY($1::text[]) AND status = 'LANDED' RETURNING id",
+      [sigs, ts(now)],
+    );
+    return r.rows.map((x) => x.id);
+  }
   async addFeedback(f: { messageId: number; owner: string; rating: 1 | -1; comment: string | null; now: number }) {
     // One rating per message; a second press replaces the first (UPDATE, never DELETE).
     await this.db.query(
@@ -180,6 +200,23 @@ export class MemoryStore implements Store {
   async updateAction(id: string, p: Partial<ActionRow>) {
     const a = this.actions.get(id);
     if (a) Object.assign(a, structuredClone(p));
+  }
+  private move(sigs: string[], from: ActionRow["status"], to: ActionRow["status"], now: number) {
+    const ids: string[] = [];
+    for (const a of this.actions.values()) {
+      if (a.status === from && a.signature && sigs.includes(a.signature)) {
+        a.status = to;
+        a.updatedAt = now;
+        ids.push(a.id);
+      }
+    }
+    return ids;
+  }
+  async landSubmitted(sigs: string[], now: number) {
+    return this.move(sigs, "SUBMITTED", "LANDED", now);
+  }
+  async unlandDropped(sigs: string[], now: number) {
+    return this.move(sigs, "LANDED", "SUBMITTED", now);
   }
   async addFeedback(f: { messageId: number; owner: string; rating: 1 | -1; comment: string | null }) {
     this.feedback.set(f.messageId, { owner: f.owner, rating: f.rating, comment: f.comment });
