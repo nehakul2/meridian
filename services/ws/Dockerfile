@@ -6,7 +6,7 @@ COPY services/ws/package.json services/ws/package-lock.json ./
 RUN npm ci
 COPY services/shared /repo/services/shared
 COPY services/ws/ ./
-RUN npm run build && npm prune --omit=dev
+RUN npx tsc -p tsconfig.build.json && npm prune --omit=dev
 
 FROM node:24-slim
 WORKDIR /repo

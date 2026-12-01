@@ -1,0 +1,168 @@
+# MER-110: public demo stack (Phase 11). Runs only the keyless public read tier against devnet:
+# Caddy + static app, REST API, Tx Builder, WS gateway, Indexer (with price and balance feeders),
+# PG Writer, Postgres and Redis. Automation, the ops agents and every key stay on Neha's Mac.
+#
+#   cd deployments/demo && docker compose up -d --build     (secrets in .env here, see .env.example)
+#
+# Only Caddy publishes ports. No service gets a keypair, an admin signer or an ops token.
+name: meridian-demo
+
+x-node: &node
+  restart: unless-stopped
+  env_file: [public.env]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-db: &db
+  REDIS_URL: redis://redis:6379
+  DATABASE_URL: postgres://postgres:${PG_PASSWORD:?set PG_PASSWORD in .env}@postgres:5432/meridian
+
+services:
+  guard:
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "/guard.sh"]
+    volumes: ["./guard.sh:/guard.sh:ro"]
+    environment:
+      HELIUS_DEVNET_URL: ${HELIUS_DEVNET_URL:?set HELIUS_DEVNET_URL in .env}
+    restart: "no"
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?set PG_PASSWORD in .env}
+      POSTGRES_DB: meridian
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d meridian"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # One-shot: schema migrations. Uses the Automation image for its `migrate` command only; it
+  # never starts the scheduler and has no keys.
+  migrate:
+    build: { context: ../.., dockerfile: services/automation/Dockerfile }
+    image: meridian-demo/automation
+    command: ["node", "dist/src/main.js", "migrate"]
+    environment: { <<: *db }
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  indexer:
+    <<: *node
+    build: { context: ../.., dockerfile: services/indexer/Dockerfile }
+    image: meridian-demo/indexer
+    environment:
+      <<: *db
+      RPC_URL: ${HELIUS_DEVNET_URL}
+      INDEXER_ID: demo-indexer-1
+    depends_on: &chain_deps
+      guard: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  balances:
+    <<: *node
+    build: { context: ../.., dockerfile: services/indexer/Dockerfile }
+    image: meridian-demo/indexer
+    command: ["node", "dist/indexer/src/balances.js"]
+    environment:
+      <<: *db
+      RPC_URL: ${HELIUS_DEVNET_URL}
+    depends_on:
+      <<: *chain_deps
+      indexer: { condition: service_started }
+
+  prices:
+    <<: *node
+    build: { context: ../.., dockerfile: services/indexer/Dockerfile }
+    image: meridian-demo/indexer
+    command: ["node", "dist/indexer/src/prices.js"]
+    environment:
+      <<: *db
+      HERMES_API_KEY: ${HERMES_API_KEY:?set HERMES_API_KEY in .env}
+    depends_on:
+      <<: *chain_deps
+      indexer: { condition: service_started }
+
+  pg-writer:
+    <<: *node
+    build: { context: ../.., dockerfile: services/pg-writer/Dockerfile }
+    image: meridian-demo/pg-writer
+    environment:
+      <<: *db
+      CONSUMER: demo-pg-writer-1
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  api:
+    <<: *node
+    build: { context: ../.., dockerfile: services/api/Dockerfile }
+    image: meridian-demo/api
+    environment:
+      REDIS_URL: redis://redis:6379
+      PG_URL: postgres://postgres:${PG_PASSWORD}@postgres:5432/meridian
+      PG_READ_URL: postgres://postgres:${PG_PASSWORD}@postgres:5432/meridian
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      SIWS_DOMAIN: ${DEMO_HOST:?set DEMO_HOST in .env}
+      PORT: "8080"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  txb:
+    <<: *node
+    build: { context: ../.., dockerfile: services/txb/Dockerfile }
+    image: meridian-demo/txb
+    environment:
+      REDIS_URL: redis://redis:6379
+      RPC_URL: ${HELIUS_DEVNET_URL}
+      PORT: "8081"
+    depends_on:
+      guard: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  ws:
+    <<: *node
+    build: { context: ../.., dockerfile: services/ws/Dockerfile }
+    image: meridian-demo/ws
+    environment:
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: "8082"
+    depends_on:
+      redis: { condition: service_healthy }
+
+  web:
+    <<: *node
+    build:
+      context: ../..
+      dockerfile: deployments/demo/web.Dockerfile
+      args:
+        DEMO_HOST: ${DEMO_HOST}
+        USDC_MINT: GgZ2GXhxwdapMzGBAJ7gHr45PjmyG8LEBJZb4BxpcTaj
+    image: meridian-demo/web
+    environment:
+      DEMO_HOST: ${DEMO_HOST}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["caddy_data:/data", "caddy_config:/config"]
+    depends_on: [api, txb, ws]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

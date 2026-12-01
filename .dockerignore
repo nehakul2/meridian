@@ -1,0 +1,15 @@
+# Build context for every image (services/*/Dockerfile, deployments/demo/web.Dockerfile).
+# Keys, local state and secrets must never reach an image (MER-110, SEC-07).
+**/node_modules
+**/dist
+**/.next
+app/out
+target
+.git
+.devnet
+.localnet
+**/keys
+**/*-keypair.json
+**/.env
+**/.env.*
+!**/.env.example

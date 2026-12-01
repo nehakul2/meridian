@@ -1,0 +1,6 @@
+// Image build (Dockerfile): service code only. Test helpers import other services' sources,
+// which are not in the image's build context.
+{
+  "extends": "./tsconfig.json",
+  "include": ["src", "../shared/src"]
+}
