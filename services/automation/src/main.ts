@@ -3,7 +3,8 @@
  * endpoint and key store (spec 3.4 ops tier). Loads only the `market_creator` and
  * `settler` hot keys plus the fee payer; never an admin or upgrade key (D23, SEC-06).
  *
- *   node dist/src/main.js                 run the scheduler loop
+ *   node dist/src/main.js                 run the scheduler loop, and (with REDIS_URL) serve rerun
+ *                                         requests from md:jobreq (AUTOMATION_CONSUMER: a stable name per replica, default automation-1)
  *   node dist/src/main.js calendar-load Y load trading_calendar for year Y
  *   node dist/src/main.js run JOB DATE    manual rerun of an idempotent job
  *   node dist/src/main.js tickers-load F  upsert tickers from F ({"tickers": {SYM: feedHex}},
@@ -29,6 +30,7 @@ import type { AltManager, Deps, KeyValue } from "./jobs/common.js";
 import { runMorning } from "./jobs/morning.js";
 import { RpcChainHistory, runReconcile } from "./jobs/reconcile.js";
 import { runSettle } from "./jobs/settler.js";
+import { JobRequestConsumer } from "./jobRequests.js";
 import { HermesClient } from "./oracle/hermes.js";
 import { Scheduler } from "./scheduler.js";
 import { migrate, PgStore } from "./store/pg.js";
@@ -164,8 +166,17 @@ async function main() {
     return pool.end();
   }
   log.info("automation scheduler started", { tradingDays: calendar.dates().length });
-  process.on("SIGTERM", () => scheduler.stop());
-  await scheduler.loop();
+  // Manual reruns queued by the API (md:jobreq). Blocking reads hold their connection, so the
+  // consumer gets its own. Without REDIS_URL, reruns go through `run JOB DATE` only.
+  const reqRedis = redis?.duplicate() ?? null;
+  const requests = reqRedis ? new JobRequestConsumer(reqRedis, scheduler, log, process.env.AUTOMATION_CONSUMER ?? "automation-1") : null;
+  if (!requests) log.warn("REDIS_URL not set: job rerun requests from the API are not consumed", {});
+  process.on("SIGTERM", () => {
+    scheduler.stop();
+    requests?.stop();
+  });
+  await Promise.all([scheduler.loop(), requests?.loop()]);
+  reqRedis?.disconnect();
   await redis?.quit();
   await pool.end();
 }
