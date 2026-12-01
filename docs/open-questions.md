@@ -38,9 +38,10 @@ service environment variables in `.env.example`.
 
 ## Not built yet
 
-- **`make dev`** (MER-01) does not exist. The frontend e2e suite runs against a stub backend; the
-  load harness runs the real Indexer, PG Writer, API, Tx Builder and gateway together in one
-  process against the program on LiteSVM.
+- **`make dev`** (MER-01) runs the stack locally without Automation or settlement (README "Local
+  stack"). The frontend e2e suite still runs against a stub backend; the load harness runs the
+  real Indexer, PG Writer, API, Tx Builder and gateway together in one process against the
+  program on LiteSVM.
 - **Pyth feed ids** for the seven tickers are not seeded in `tickers.pyth_feed_id`. The devnet
   scripts look them up from Hermes by symbol (`Equity.US.<SYM>/USD`).
 - **AST-08** (assistant load) waits for the trading assistant in Phase 10.
