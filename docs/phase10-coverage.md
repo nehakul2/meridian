@@ -87,8 +87,12 @@ phases merge in either order.
 
 ## Deferred
 
-- **LANDED status.** An action moves to `SUBMITTED` when the panel reports the signature. Moving
-  it to `LANDED` from the Indexer's fill event is not wired yet.
+- ~~LANDED status~~: done after Phase 10. An action moves to `SUBMITTED` when the panel reports
+  the signature, and the lander (`services/assistant/src/lander.ts`) moves it to `LANDED` once the
+  Indexer's `md:events` stream carries any event with that signature (every instruction emits one,
+  so a resting limit order lands too, not only a fill). A `Dropped` entry moves it back to
+  `SUBMITTED`. This adds one read to the service's boundary: the `assistant` consumer group on
+  `md:events` (read only). Migration 0006 indexes `assistant_actions.signature`.
 - **Live model evals.** The live job runs only where the `ANTHROPIC_API_KEY` secret is set; it has
   not run yet. The bars are the same as for the reference model.
 - **Turning the flag on.** Beyond the tester list, turning on `assistant_enabled` is Neha's call.
