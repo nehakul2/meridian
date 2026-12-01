@@ -9,7 +9,7 @@ import { PROGRAM_ID } from "../src/chain/idl.js";
 import { tickerDayPda } from "../src/chain/pdas.js";
 import { mintOpsToken } from "../src/opsToken.js";
 import { adminChain, adminVault, auth, Clock, makeApp, SECRET, token, wallet } from "./helpers/app.js";
-import { DATE, M680, M720, replay, T, U } from "./helpers/day.js";
+import { DATE, day, M680, M720, replay, T, U } from "./helpers/day.js";
 import { startTestDb, TestDb } from "./helpers/pg.js";
 import { startTestRedis, TestRedis } from "./helpers/redis.js";
 
@@ -134,6 +134,41 @@ describe("admin routes", () => {
     expect(fix.body.summary.disputer).toBe(disputer);
     expect(fix.body.multisig.instructions[0].accounts.map((a: { pubkey: string }) => a.pubkey)).toContain(adminChain.feeVault.toBase58());
     expect(new PublicKey(disputer).toBase58()).toBe(U.disputer);
+  });
+
+  it("ADM-07 settle-market drafts admin_settle_market only for a FINAL price whose confidence band straddles the strike", async () => {
+    if (!r) return;
+    const body = { marketId: M680, outcome: "YES", evidence: "NYSE official close 680.01" };
+    await replay(redis, "void 720");
+    expect((await post("/v1/admin/tx/settle-market", body)).body.error).toMatchObject({ code: "NOT_FINAL", details: { status: "OPEN" } });
+    await replay(redis, "correct");
+    // The fixture's final price is a dispute correction: a multisig price, so no band applies.
+    const corrected = await post("/v1/admin/tx/settle-market", body);
+    expect(corrected.status).toBe(409);
+    expect(corrected.body.error.code).toBe("NOT_IN_CONFIDENCE_BAND");
+    // An undisputed final price of $680.01 with conf $0.0684 straddles the $680 strike.
+    const tdKey = K.tday("META", DATE);
+    await redis.hset(tdKey, { final_basis: "UNDISPUTED", dispute_result: "", close_price_raw: "68001000", expo: "-5", conf: "6840", override: "0" });
+    expect((await post("/v1/admin/tx/settle-market", { ...body, outcome: "VOID" })).body.error).toMatchObject({ code: "VALIDATION", details: { field: "outcome" } });
+    expect((await post("/v1/admin/tx/settle-market", { ...body, evidence: "" })).body.error).toMatchObject({ code: "VALIDATION", details: { field: "evidence" } });
+    const ok = await post("/v1/admin/tx/settle-market", body);
+    expect(ok.status).toBe(200);
+    const { ix, data } = decodeUnsigned(ok.body, "admin_settle_market");
+    expect(Object.keys(data.outcome as object)).toEqual([expect.stringMatching(/^yes$/i)]);
+    const accounts = (ix as unknown as { accounts: { pubkey: string; isSigner: boolean; isWritable: boolean }[] }).accounts;
+    expect(accounts[0]).toEqual({ pubkey: adminVault.toBase58(), isSigner: true, isWritable: false });
+    expect(accounts[2]!.pubkey).toBe(day.markets.tickerDay); // the market's own ticker_day, as the program checks
+    expect(accounts[3]).toEqual({ pubkey: M680, isSigner: false, isWritable: true });
+    expect(ok.body.summary).toMatchObject({ action: "ADMIN_SETTLE_MARKET", marketId: M680, symbol: "META", date: "2026-11-25", outcome: "YES", strikeCents: 68000, conf: "6840" });
+    const no = await post("/v1/admin/tx/settle-market", { ...body, outcome: "NO" });
+    expect(Object.keys(decodeUnsigned(no.body, "admin_settle_market").data.outcome as object)).toEqual([expect.stringMatching(/^no$/i)]);
+    // Outside the band (conf $0.0050): settle_market settles it, no draft.
+    await redis.hset(tdKey, { conf: "500" });
+    expect((await post("/v1/admin/tx/settle-market", body)).body.error.code).toBe("NOT_IN_CONFIDENCE_BAND");
+    // An admin close carries no band either.
+    await redis.hset(tdKey, { conf: "6840", override: "1" });
+    expect((await post("/v1/admin/tx/settle-market", body)).body.error.code).toBe("NOT_IN_CONFIDENCE_BAND");
+    expect((await post("/v1/admin/tx/settle-market", { ...body, marketId: M720 })).body.error.message).toContain("already VOID");
   });
 
   it("job rerun accepts idempotent jobs only and queues them for Automation", async () => {

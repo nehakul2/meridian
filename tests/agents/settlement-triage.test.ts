@@ -195,13 +195,52 @@ describe("Settlement Triage", () => {
     expect(env.fakes.calls.find((c) => c.path === "/v1/admin/tx/resolve-dispute")!.body).toEqual({ symbol: "META", date: DATE, result: "UPHELD" });
   });
 
-  it("a refused strike becomes a ticket for admin_settle_market (no draft route exists for it)", async () => {
-    if (!env) return;
+  const settleMarketCalls = (env: Env) => env.fakes.calls.filter((c) => c.path === "/v1/admin/tx/settle-market");
+  async function refusedDay(env: Env) {
     await seedTickers(env.admin, ["META"]);
-    await seedDay(env.admin, env.redis, { symbol: "META", status: "FINAL", recordedAt: CLOSE + 303, finalizedAt: CLOSE + 1503, priceRaw: 61000000n, expo: -5, strikes: [{ cents: 61000, status: "HALTED" }, { cents: 60000, status: "SETTLED" }] });
-    await alert(env.admin, { severity: "PAGE", code: "STRIKE_REFUSED", symbol: "META", message: "META strikes $610.00 sit inside the confidence band", at: CLOSE + 1510 });
+    await seedDay(env.admin, env.redis, {
+      symbol: "META", status: "FINAL", recordedAt: CLOSE + 303, finalizedAt: CLOSE + 1503, priceRaw: 61000000n, expo: -5,
+      strikes: [{ cents: 61000, status: "HALTED" }, { cents: 61050, status: "HALTED" }, { cents: 60000, status: "SETTLED" }],
+    });
+    await alert(env.admin, { severity: "PAGE", code: "STRIKE_REFUSED", symbol: "META", message: "META strikes $610.00, $610.50 sit inside the confidence band", at: CLOSE + 1510 });
+  }
+
+  it("ADM-07 refused strikes get one unsigned admin_settle_market draft each, outcome from the official close, plus a ticket", async () => {
+    if (!env) return;
+    await refusedDay(env);
+    await officialClose(env, 61020);
     const r = await triage(env.gate.forAgent("settlement-triage"), { symbol: "META", date: DATE, now: CLOSE + 1600 });
-    expect(r).toMatchObject({ diagnosis: "STRIKE_REFUSED", recommendation: "ADMIN_SETTLE_MARKET", drafts: [] });
+    expect(r).toMatchObject({ diagnosis: "STRIKE_REFUSED", recommendation: "ADMIN_SETTLE_MARKET", proposedPriceCents: "61020" });
+    expect(r.drafts.map((d) => d.kind)).toEqual(["admin_settle_market", "admin_settle_market"]);
+    expect(r.drafts.every((d) => isUnsigned(d.draft.transaction))).toBe(true);
+    // $610.20 is at or above $610.00 (YES) and below $610.50 (NO); the settled $600 strike is left alone.
+    const calls = settleMarketCalls(env).map((c) => c.body as { outcome: string; evidence: string });
+    expect(calls.map((c) => c.outcome)).toEqual(["YES", "NO"]);
+    expect(calls[0]!.evidence).toContain("official close $610.20");
+    expect(calls[0]!.evidence).toContain("stored official_closes");
+    const [ticket] = (await env.admin.query("SELECT dedupe_key, body FROM agent_tickets")).rows;
+    expect(ticket.dedupe_key).toBe("triage:strike-refused:META:2026-11-30");
+    expect(ticket.body).toMatchObject({ drafted: 2, officialClose: { cents: "61020" } });
+    expect(ticket.body.proposals.map((p: { outcome: string }) => p.outcome)).toEqual(["YES", "NO"]);
+    expect(env.audit.rows.filter((x) => !["read", "draft", "output"].includes(x.kind))).toEqual([]);
+    expect(env.fakes.posts.at(-1)!.text).toContain("unsigned admin_settle_market drafted for the multisig");
+  });
+
+  it("refused strikes fall back to the independent close reference, and without any close open a ticket with no draft", async () => {
+    if (!env) return;
+    await refusedDay(env);
+    env.fakes.closeRef = { cents: 61050n, source: "MASSIVE open-close", url: "https://x/close" };
+    const r = await triage(env.gate.forAgent("settlement-triage"), { symbol: "META", date: DATE, now: CLOSE + 1600 });
+    expect(settleMarketCalls(env).map((c) => (c.body as { outcome: string }).outcome)).toEqual(["YES", "YES"]); // equal to the strike is YES
+    expect(r.drafts).toHaveLength(2);
+
+    await env.reset();
+    await refusedDay(env);
+    env.fakes.closeRef = null;
+    const none = await triage(env.gate.forAgent("settlement-triage"), { symbol: "META", date: DATE, now: CLOSE + 1600 });
+    expect(none).toMatchObject({ recommendation: "ADMIN_SETTLE_MARKET", drafts: [], proposedPriceCents: null });
+    expect(none.notes.at(-1)).toContain("a human must source the exchange's published close");
+    expect(settleMarketCalls(env)).toEqual([]);
     expect((await env.admin.query("SELECT dedupe_key FROM agent_tickets")).rows).toEqual([{ dedupe_key: "triage:strike-refused:META:2026-11-30" }]);
   });
 

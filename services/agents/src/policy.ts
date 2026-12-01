@@ -35,6 +35,7 @@ export const TOOLS = {
   "draft.dispute": "draft",
   "draft.addStrike": "draft",
   "draft.pause": "draft",
+  "draft.settleMarket": "draft",
   "action.rerunJob": "idempotent",
   "action.backfill": "idempotent",
   "ticket.open": "output",
@@ -54,7 +55,7 @@ const READS: ToolName[] = ["db.query", "redis.read", "rpc.read"];
 export const ALLOWLIST: Record<AgentName, readonly ToolName[]> = {
   "lifecycle-watch": [...READS, "admin.jobs", "admin.alerts", "status.post"],
   incident: [...READS, "admin.jobs", "admin.alerts", "draft.pause", "ticket.open", "status.post"],
-  "settlement-triage": [...READS, "hermes.read", "closeRef.read", "draft.overrideSettle", "draft.dispute", "draft.resolveDispute", "ticket.open", "status.post"],
+  "settlement-triage": [...READS, "hermes.read", "closeRef.read", "draft.overrideSettle", "draft.dispute", "draft.resolveDispute", "draft.settleMarket", "ticket.open", "status.post"],
   "market-ops": [...READS, "action.rerunJob", "draft.addStrike", "ticket.open", "status.post"],
   reconciliation: [...READS, "action.backfill", "action.rerunJob", "ticket.open", "status.post"],
 };
@@ -304,6 +305,8 @@ export class PolicyGate {
         return this.draft(b.adminPost("/v1/admin/tx/add-strike", a));
       case "draft.pause":
         return this.draft(b.adminPost("/v1/admin/tx/pause", {}));
+      case "draft.settleMarket":
+        return this.draft(b.adminPost("/v1/admin/tx/settle-market", a));
       case "draft.dispute":
         return this.draft(b.txbDispute(a));
       case "action.rerunJob":
@@ -351,7 +354,7 @@ export class AgentTools {
   closeRef(symbol: string, date: string): Promise<CloseQuote | null> {
     return this.call("closeRef.read", { symbol, date });
   }
-  draft(tool: "draft.overrideSettle" | "draft.resolveDispute" | "draft.dispute" | "draft.addStrike" | "draft.pause", body: Record<string, unknown>): Promise<UnsignedDraft> {
+  draft(tool: "draft.overrideSettle" | "draft.resolveDispute" | "draft.dispute" | "draft.addStrike" | "draft.pause" | "draft.settleMarket", body: Record<string, unknown>): Promise<UnsignedDraft> {
     return this.call(tool, body);
   }
   rerun(job: string, date: string): Promise<{ requestId: string; status: string }> {

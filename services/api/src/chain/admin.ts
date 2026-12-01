@@ -97,6 +97,25 @@ export function ixOverrideSettle(cfg: AdminChainConfig, symbol: string, date: nu
   });
 }
 
+/**
+ * admin_settle_market (ADM-07, D27): the multisig's YES/NO for a strike that settle_market
+ * refused because the Pyth confidence band straddles it.
+ */
+export function ixAdminSettleMarket(
+  cfg: AdminChainConfig,
+  m: { address: PublicKey; tickerDay: PublicKey; vault: PublicKey; yesMint: PublicKey; noMint: PublicKey },
+  outcome: "YES" | "NO",
+): TransactionInstruction {
+  return new TransactionInstruction({
+    programId: PROGRAM_ID,
+    keys: metas("admin_settle_market", {
+      admin: cfg.adminAuthority, config: configPda(), ticker_day: m.tickerDay, market: m.address, vault: m.vault,
+      yes_mint: m.yesMint, no_mint: m.noMint, event_authority: eventAuthority(),
+    }),
+    data: coder.instruction.encode("admin_settle_market", { outcome: outcome === "YES" ? { Yes: {} } : { No: {} } }),
+  });
+}
+
 /** resolve_dispute (D8): uphold, or correct once with a new price. */
 export function ixResolveDispute(
   cfg: AdminChainConfig, symbol: string, date: number, disputer: PublicKey,
