@@ -87,9 +87,13 @@ is CFG-04 in the program suite; the agent half is that no agent holds any hot ke
   `close_tolerance_bps` of 20, so at the default no dispute is drafted. The test checks that, then
   sets the tolerance to 10 bps to exercise the mismatch path. The matrix row's "(> tolerance)"
   assumed a tighter tolerance; worth fixing in the matrix.
-- **Refused strikes** (confidence straddles the strike): Triage opens a ticket for
-  `admin_settle_market`. There is no admin Tx Builder route for that instruction yet, so it is not
-  a draft (follow-up: add `/v1/admin/tx/settle-market`).
+- **Refused strikes** (confidence straddles the strike): Triage drafts one unsigned
+  `admin_settle_market` per refused strike through `POST /v1/admin/tx/settle-market` (added after
+  Phase 10), with YES when the official close is at or above the strike and NO otherwise. The close
+  comes from `official_closes`, else the independent reference; without either it opens the
+  ticket with no draft. The ticket lists each proposed outcome. The route repeats the program's
+  checks: ticker-day FINAL, market unsettled, not an admin or corrected price, and the band
+  straddles the strike (`NOT_FINAL`, `NOT_IN_CONFIDENCE_BAND`).
 - **Incident** drafts an unsigned `pause` (attached to the ticket) only for `INVARIANT_BREAK`.
 - **Market Ops** reruns `MORNING` once for all incomplete tickers (PDAs make it safe). Tickers the
   morning job skipped on purpose (corporate action, SKIPPED run) are reported, not repaired. Oracle
@@ -106,4 +110,4 @@ is CFG-04 in the program suite; the agent half is that no agent holds any hot ke
 - ~~`md:jobreq` consumer in Automation~~: done after Phase 10. Automation reads the stream with
   the `automation` consumer group (`services/automation/src/jobRequests.ts`) and runs each request
   through `Scheduler.rerun`, so a Market Ops rerun now executes and lands in `job_runs`.
-- Draft route for `admin_settle_market` (see above).
+- ~~Draft route for `admin_settle_market`~~: done after Phase 10 (see above).

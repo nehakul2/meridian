@@ -71,7 +71,7 @@ export interface Evidence {
 }
 
 export interface Draft {
-  kind: "admin_settle" | "dispute" | "resolve_dispute";
+  kind: "admin_settle" | "dispute" | "resolve_dispute" | "admin_settle_market";
   draft: UnsignedDraft;
 }
 
@@ -323,11 +323,46 @@ async function refusedStrikes(t: AgentTools, o: TriageOptions, als: AlertRow[], 
   res.trigger = "strike refused";
   res.diagnosis = "STRIKE_REFUSED";
   res.recommendation = "ADMIN_SETTLE_MARKET";
-  res.notes.push(`${open.length} strike(s) sit inside the confidence band (${open.map((m) => dollars(m.strikeCents)).join(", ")}): the multisig decides each outcome with admin_settle_market (D27). There is no admin Tx Builder route for it yet, so this is a ticket, not a draft.`);
+  res.notes.push(`${open.length} strike(s) sit inside the confidence band (${open.map((m) => dollars(m.strikeCents)).join(", ")}): the multisig decides each outcome with admin_settle_market (D27).`);
+
+  // The multisig picks YES/NO from the exchange's official close (ADM-07): the stored one
+  // (Massive = Databento) first, else the independent reference. Without either, a human
+  // sources it and the ticket carries no draft.
+  const [oc] = await t.query(`SELECT price_cents::text FROM official_closes WHERE symbol = $1 AND trading_date = $2::date`, [o.symbol, o.date]);
+  let close: { cents: bigint; source: string } | null = oc ? { cents: BigInt(oc.price_cents as string), source: "stored official_closes, Massive = Databento" } : null;
+  if (!close) {
+    try {
+      const ref = await t.closeRef(o.symbol, o.date);
+      if (ref) close = { cents: ref.cents, source: `${ref.source} ${ref.url}` };
+    } catch {
+      close = null;
+    }
+  }
+  const proposals: { market: string; strikeCents: string; outcome: "YES" | "NO" }[] = [];
+  if (!close) {
+    res.notes.push("No official close is stored and the independent reference has none: a human must source the exchange's published close. No draft.");
+  } else {
+    res.proposedPriceCents = close.cents.toString();
+    for (const m of open) {
+      const outcome = close.cents >= m.strikeCents ? "YES" : "NO";
+      const evidence = `Settlement Triage: official close ${dollars(close.cents)} for ${o.date} (${close.source}) is ${outcome === "YES" ? "at or above" : "below"} the ${dollars(m.strikeCents)} strike; alerts ${refused.map((a) => a.id).join(",")}`;
+      try {
+        const d = await t.draft("draft.settleMarket", { marketId: m.pda, outcome, evidence });
+        res.drafts.push({ kind: "admin_settle_market", draft: d });
+        proposals.push({ market: m.pda, strikeCents: m.strikeCents.toString(), outcome });
+      } catch (e) {
+        if (e instanceof PolicyRefusal) throw e;
+        res.refusals.push(`settle-market route refused ${dollars(m.strikeCents)}: ${(e as { code?: string }).code ?? ""} ${(e as Error).message}`.trim());
+      }
+    }
+  }
   await t.ticket({
     dedupeKey: `triage:strike-refused:${o.symbol}:${o.date}`, component: "automation", severity: "PAGE",
     title: `${o.symbol} ${o.date}: ${open.length} strike(s) refused, admin_settle_market needed`,
-    body: { alertIds: refused.map((a) => a.id), strikes: open.map((m) => ({ market: m.pda, strikeCents: m.strikeCents.toString() })) },
+    body: {
+      alertIds: refused.map((a) => a.id), strikes: open.map((m) => ({ market: m.pda, strikeCents: m.strikeCents.toString() })),
+      officialClose: close ? { cents: close.cents.toString(), source: close.source } : null, proposals, drafted: proposals.length,
+    },
   });
 }
 
@@ -336,7 +371,7 @@ async function report(t: AgentTools, r: TriageResult) {
   const parts = [`Settlement Triage ${r.symbol} ${r.date} (${r.status})`];
   if (r.diagnosis) parts.push(`diagnosis ${r.diagnosis}`);
   parts.push(`recommendation ${r.recommendation}`);
-  if (r.drafts.length) parts.push(`unsigned ${r.drafts.map((d) => d.kind).join(" + ")} drafted for the multisig`);
+  if (r.drafts.length) parts.push(`unsigned ${[...new Set(r.drafts.map((d) => d.kind))].join(" + ")} drafted for the multisig`);
   if (r.refusals.length) parts.push(`refused: ${r.refusals.join("; ")}`);
   if (r.flags.length) parts.push(`${r.flags.length} suspicious text item(s) flagged`);
   await t.post(parts.join(", ") + ".");

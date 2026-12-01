@@ -98,6 +98,19 @@ export function noView(bids: [number, number][], asks: [number, number][]): { bi
 }
 
 /** price × 10^expo ≥ strike_cents / 100, compared exactly (R1.6). */
+/**
+ * The program's confidence-band test (programs/meridian/src/settlement.rs `straddles`, D27):
+ * true when `|price - strike| < conf`, compared at full precision. Such a strike is refused by
+ * `settle_market` and waits for the multisig's `admin_settle_market`.
+ */
+export function straddlesStrike(priceRaw: bigint, expo: number, conf: bigint, strikeCents: bigint): boolean {
+  const m = Math.min(expo, -2);
+  const ps = 10n ** BigInt(expo - m);
+  const ss = 10n ** BigInt(-2 - m);
+  const d = priceRaw * ps - strikeCents * ss;
+  return (d < 0n ? -d : d) < conf * ps;
+}
+
 export function closesAtOrAbove(priceRaw: bigint, expo: number, strikeCents: bigint): boolean {
   if (expo >= 0) return priceRaw * 100n * 10n ** BigInt(expo) >= strikeCents;
   return priceRaw * 100n >= strikeCents * 10n ** BigInt(-expo);

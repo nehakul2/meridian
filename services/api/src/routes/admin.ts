@@ -14,10 +14,10 @@ import { isPubkey } from "../../../shared/src/base58.js";
 import { ApiError } from "../../../shared/src/http.js";
 import { BACKFILL_KEY } from "../../../shared/src/events.js";
 import { K } from "../../../shared/src/keys.js";
-import { etDateKey, iso, isoToKey, keyToIso } from "../../../shared/src/market.js";
+import { etDateKey, iso, isoToKey, keyToIso, straddlesStrike } from "../../../shared/src/market.js";
 import type { Ctx } from "../app.js";
 import {
-  ixAddStrike, ixOverrideSettle, ixPause, ixResolveDispute, ixVoidMarket, toUnsigned,
+  ixAddStrike, ixAdminSettleMarket, ixOverrideSettle, ixPause, ixResolveDispute, ixVoidMarket, toUnsigned,
 } from "../chain/admin.js";
 import { readCfg, readMarkets, readTdays } from "../read.js";
 
@@ -198,6 +198,39 @@ export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
     return {
       ...toUnsigned(chain(), [ixOverrideSettle(chain(), symbol, date, price, expo)]),
       summary: { action: "OVERRIDE_SETTLE", symbol, date: keyToIso(date), priceRaw: price.toString(), expo, reason: b.reason },
+    };
+  }));
+
+  // ADM-07 (D27): the multisig decides YES/NO for a strike settle_market refused because the
+  // Pyth confidence band straddles it. Checked here against the same rules as the program:
+  // ticker-day FINAL, market unsettled, band applies (not an admin or corrected price) and
+  // straddles the strike. `evidence` (the official close the decision rests on) is required.
+  app.post("/v1/admin/tx/settle-market", admin(async (_req, _c, b) => {
+    if (typeof b.marketId !== "string" || !isPubkey(b.marketId)) throw new ApiError("VALIDATION", "marketId must be a market address", { field: "marketId" });
+    if (b.outcome !== "YES" && b.outcome !== "NO") throw new ApiError("VALIDATION", "outcome must be YES or NO", { field: "outcome" });
+    if (typeof b.evidence !== "string" || b.evidence.trim().length < 3) throw new ApiError("VALIDATION", "evidence is required", { field: "evidence" });
+    const [m] = await readMarkets(ctx.redis, [b.marketId]);
+    if (!m) throw new ApiError("NOT_FOUND", `Unknown market ${b.marketId}`);
+    if (m.chainStatus === "SETTLED" || m.chainStatus === "VOID") throw new ApiError("VALIDATION", `Market is already ${m.chainStatus}`, { status: m.chainStatus });
+    const [td] = await readTdays(ctx.redis, [m.symbol], m.date);
+    if (!td) throw new ApiError("NOT_FOUND", `No ticker-day ${m.symbol} ${keyToIso(m.date)}`);
+    if (td.status !== "FINAL" || td.closePriceRaw == null || td.expo == null) {
+      throw new ApiError("NOT_FINAL", `${m.symbol} ${keyToIso(m.date)} is ${td.status}; strikes settle once the price is FINAL`, { status: td.status });
+    }
+    const band = { priceRaw: td.closePriceRaw.toString(), expo: td.expo, conf: (td.conf ?? 0n).toString(), strikeCents: Number(m.strikeCents) };
+    if (td.override || td.finalBasis === "CORRECTED") {
+      throw new ApiError("NOT_IN_CONFIDENCE_BAND", "The final price is a multisig decision (admin close or dispute correction), so no band applies: settle_market settles every strike", band);
+    }
+    if (!straddlesStrike(td.closePriceRaw, td.expo, td.conf ?? 0n, m.strikeCents)) {
+      throw new ApiError("NOT_IN_CONFIDENCE_BAND", "The confidence band does not straddle this strike: settle_market settles it permissionlessly", band);
+    }
+    const ix = ixAdminSettleMarket(chain(), {
+      address: new PublicKey(m.marketId), tickerDay: new PublicKey(m.tickerDay), vault: new PublicKey(m.vault),
+      yesMint: new PublicKey(m.yesMint), noMint: new PublicKey(m.noMint),
+    }, b.outcome);
+    return {
+      ...toUnsigned(chain(), [ix]),
+      summary: { action: "ADMIN_SETTLE_MARKET", marketId: m.marketId, symbol: m.symbol, date: keyToIso(m.date), outcome: b.outcome, evidence: b.evidence, ...band },
     };
   }));
 

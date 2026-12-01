@@ -140,6 +140,10 @@ export interface TdayRow {
   dispute: Record<string, unknown> | null;
   disputeResult: string | null;
   originalPriceRaw: string | null;
+  /** Pyth confidence of the recorded update (Market.ref_conf); 0 for an admin close. */
+  conf: bigint | null;
+  /** CloseFinalized basis (UNDISPUTED, UPHELD, CORRECTED, DEADLINE) once FINAL. */
+  finalBasis: string | null;
   openTime: number;
   closeTime: number;
   mintOpenTime: number;
@@ -161,6 +165,7 @@ export async function readTdays(redis: Redis, symbols: string[], date: number): 
       finalAt: h.final_at ? Number(h.final_at) : null,
       dispute: h.dispute ? (JSON.parse(h.dispute) as Record<string, unknown>) : null,
       disputeResult: h.dispute_result || null, originalPriceRaw: h.original_price_raw || null,
+      conf: h.conf ? BigInt(h.conf) : null, finalBasis: h.final_basis || null,
       openTime: n(h.open_time), closeTime: n(h.close_time), mintOpenTime: n(h.mint_open_time),
     };
   });
