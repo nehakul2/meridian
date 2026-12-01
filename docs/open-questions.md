@@ -41,8 +41,6 @@ service environment variables in `.env.example`.
 - **`make dev`** (MER-01) does not exist. The frontend e2e suite runs against a stub backend; the
   load harness runs the real Indexer, PG Writer, API, Tx Builder and gateway together in one
   process against the program on LiteSVM.
-- **Feed for `md:bal`** (wallet USDC balance) is not wired (Phase 6). `md:px` is fed by the
-  Indexer's price poller, and Automation consumes admin job reruns from `md:jobreq`.
 - **Pyth feed ids** for the seven tickers are not seeded in `tickers.pyth_feed_id`. The devnet
   scripts look them up from Hermes by symbol (`Equity.US.<SYM>/USD`).
 - **AST-08** (assistant load) waits for the trading assistant in Phase 10.

@@ -205,6 +205,8 @@ export class Gateway {
         }
         c.owner = r.claims.sub;
         this.send(c, { type: "auth_ok", owner: c.owner });
+        // Ask the Indexer's balance feeder to keep this wallet's md:bal fresh (spec 6.1).
+        await this.o.redis.zadd(K.balWatch, Math.floor(this.o.now() / 1000), c.owner);
         const bal = await this.o.redis.get(K.bal(c.owner));
         if (bal !== null) this.send(c, { type: "balance", channel: "user", usdc: bal });
         return;

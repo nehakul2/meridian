@@ -84,6 +84,7 @@ npm run fixture:record                   # re-record test/fixtures/day.json (nee
                                          # services/automation's node_modules), then UPDATE_GOLDEN=1 npm test
 node dist/indexer/src/main.js            # RPC_URL, REDIS_URL, DATABASE_URL; active or standby
 node dist/indexer/src/prices.js          # live underlying prices from Hermes (HERMES_API_KEY), display only
+node dist/indexer/src/balances.js        # wallet USDC balances -> md:bal for wallets seen on WS auth (RPC_URL, REDIS_URL, USDC_MINT)
 cd ../pg-writer
 npm test                                 # consumer (gap, reorg, replay, lag) and positions (~6 s)
 node dist/pg-writer/src/main.js          # REDIS_URL, DATABASE_URL, MARKET_CREATOR

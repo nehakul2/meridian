@@ -1,7 +1,7 @@
 /**
  * Redis layout (spec 6.1 to 6.3), shared by every component that reads or writes it.
  * Writers: the Indexer owns `md:*` except `md:alt` (Automation), `md:rl`, `md:siws` and
- * `md:jobreq` (API). Additions to the spec are listed in docs/phase5-coverage.md and
+ * `md:jobreq` (API), and `md:balwatch` (WS Gateway). Additions to the spec are listed in docs/phase5-coverage.md and
  * docs/phase6-coverage.md.
  */
 export const TTL = {
@@ -33,6 +33,12 @@ export const K = {
   pos: (o: string) => `md:pos:${o}`,
   oo: (o: string) => `md:oo:${o}`,
   bal: (o: string) => `md:bal:${o}:usdc`,
+  /**
+   * Wallets whose USDC balance the Indexer's balance feeder keeps in `md:bal` (spec 6.1
+   * "subscribed on first WS auth"): ZSET member = owner, score = last WS auth (unix s).
+   * Written by the WS Gateway; the feeder drops owners not seen for a day.
+   */
+  balWatch: "md:balwatch",
   alt: (t: string, d: number | string) => `md:alt:${t}:${d}`,
   cfg: "md:cfg",
   slot: "md:slot",

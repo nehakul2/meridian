@@ -55,8 +55,9 @@ stack exists.
 - **Redeem may return several transactions.** The Tx Builder packs up to 50 markets into as few
   transactions as fit; the frontend signs each. Losing tokens show $0.00 with a **Clear** button
   (a redeem that burns them for nothing), so they leave the portfolio.
-- **USDC balance comes from RPC**, because the `md:bal` feed isn't wired yet. It refreshes after every
-  confirmed transaction.
+- **USDC balance comes from RPC** and refreshes after every confirmed transaction. The `md:bal`
+  feed now exists too (the WS `balance` message, added after Phase 10); switching the app to it is
+  optional.
 - **Underlying price shows its publish time and a Stale tag after 60 s**, because the `md:px` feed
   isn't wired; until it is, cards show the last REST value.
 - **Market orders send a worst price** of best ± slippage (prefs, default 2¢), clamped to 1–99.
