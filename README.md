@@ -168,6 +168,7 @@ make scripts-test        # all script steps on the LiteSVM stand-in, no network 
 make deploy-devnet       # deploy, initialize Config and the test USDC mint, write deployments/devnet.json
 make lifecycle-devnet    # create, mint, all 4 trade paths, record the close from Pyth, settle, redeem; prints a report
 make release-devnet      # deploy + lifecycle; on failure redeploy the previous binary and open an issue
+make fund-devnet WALLET=<address>   # public demo: send a visitor test USDC (default 1000) and 0.5 SOL
 ```
 
 Run the lifecycle during US market hours: it settles from a real Pyth equity update stamped at

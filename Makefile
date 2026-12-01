@@ -5,7 +5,7 @@ PROGRAM_DIR    := programs/meridian
 IDL            := $(PROGRAM_DIR)/idl/meridian.json
 
 .PHONY: doctor build idl idl-check test test-quick prop fmt clippy automation-test automation-build data-test api-test app-dev app-test \
-	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet monitor-test load-test docs-test agents-test assistant-test assistant-evals \
+	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet fund-devnet monitor-test load-test docs-test agents-test assistant-test assistant-evals \
 	dev dev-stop dev-fund
 
 doctor:
@@ -98,6 +98,12 @@ lifecycle-devnet: scripts-build
 # Deploy + lifecycle; on a failed smoke, redeploy the previous binary and open a bug issue.
 release-devnet: build scripts-build
 	cd scripts && npm run devnet -- release
+
+# Public demo (MER-113): send a visitor's wallet devnet SOL and Meridian test USDC from the
+# automation payer (the test USDC mint authority). Run on the ops machine from a separate clone
+# of main with DEVNET_DIR pointing at the existing .devnet folder. WALLET=<address> [USDC=1000] [SOL=0.5]
+fund-devnet: scripts-build
+	cd scripts && npm run devnet -- fund
 
 monitor-test:
 	cd services/monitor && npm ci && npm run typecheck && npm test

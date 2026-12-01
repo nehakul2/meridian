@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { PhaseBanner } from "./Countdown";
+import { DemoBanner } from "./DemoBanner";
 import { SessionBanners, WalletButton } from "./WalletConnect";
 
 const NAV = [
@@ -32,6 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <WalletButton />
         </div>
       </header>
+      <DemoBanner />
       <SessionBanners />
       <PhaseBanner />
       <main className="main">{children}</main>
