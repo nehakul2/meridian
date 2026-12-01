@@ -183,12 +183,14 @@ wait_for "the gateway" curl -sf "http://127.0.0.1:$WS_PORT/healthz"
 DEMO="$(node -e "
   const { Keypair } = require('$ROOT/scripts/node_modules/@solana/web3.js');
   console.log(Keypair.fromSecretKey(Uint8Array.from(require('$DEV_DIR/keys/demo-trader.json'))).publicKey.toBase58());")"
+APP_LINE="App          off (DEV_APP=0)"
+[[ "${DEV_APP:-1}" == "1" ]] && APP_LINE="App          http://localhost:$APP_PORT   (point your wallet at http://127.0.0.1:$RPC_PORT)"
 cat <<EOF
 
   Local stack is up (logs in ${LOGS#$ROOT/}, stop with make dev-stop)
 
-  App          http://localhost:$APP_PORT   (point your wallet at http://127.0.0.1:$RPC_PORT)
-  REST API     http://127.0.0.1:$API_PORT/v1/markets
+  $APP_LINE
+  REST API     http://127.0.0.1:$API_PORT/v1/tickers
   Tx Builder   http://127.0.0.1:$TXB_PORT
   WebSocket    ws://127.0.0.1:$WS_PORT
   Validator    http://127.0.0.1:$RPC_PORT
