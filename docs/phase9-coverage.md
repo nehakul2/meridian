@@ -103,7 +103,7 @@ is CFG-04 in the program suite; the agent half is that no agent holds any hot ke
 - **Phase 9 exit gate**: one week of clean daily runs with the agents enabled against devnet. That
   needs the agents deployed beside a running devnet stack (Postgres, Redis, Indexer, API, Automation)
   with role logins, ops tokens and secrets set; it is an operational step, not code.
-- **`md:jobreq` consumer in Automation** (deferred since Phase 6): the admin rerun route queues the
-  request; until Automation consumes the stream, a rerun requested by Market Ops is queued but not
-  executed. Manual `node dist/src/main.js run JOB DATE` still works.
+- ~~`md:jobreq` consumer in Automation~~: done after Phase 10. Automation reads the stream with
+  the `automation` consumer group (`services/automation/src/jobRequests.ts`) and runs each request
+  through `Scheduler.rerun`, so a Market Ops rerun now executes and lands in `job_runs`.
 - Draft route for `admin_settle_market` (see above).
