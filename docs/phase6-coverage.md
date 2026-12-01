@@ -78,7 +78,7 @@ Still open from the matrix: UI halves (Phase 7) and load (SCL-*, Phase 8).
 
 ## Not wired yet
 
-- **`md:jobreq`** is written by `POST /v1/admin/jobs/:job/run`; Automation has no consumer yet.
+- **`md:jobreq`** is written by `POST /v1/admin/jobs/:job/run`; Automation consumes it with the `automation` consumer group (added after Phase 10).
 - **`md:bal`** and **`md:px`** are read by the gateway and Tx Builder. `md:px` is fed by the
   Indexer's price poller (`services/indexer/src/prices.ts`). `md:bal` is fed by the balance feeder
   (`services/indexer/src/balances.ts`, added after Phase 10): the gateway adds each authenticated
