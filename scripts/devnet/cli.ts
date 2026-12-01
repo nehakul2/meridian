@@ -4,6 +4,7 @@
  *   make deploy-devnet       deploy or upgrade, initialise Config, write deployments/devnet.json
  *   make lifecycle-devnet    one full trading day on devnet; prints the report
  *   make release-devnet      deploy + lifecycle smoke, roll back and open a ticket on failure
+ *   make fund-devnet         send a demo visitor devnet SOL and test USDC (WALLET, USDC, SOL)
  *
  * Environment:
  *   DEVNET_RPC_URL     default https://api.devnet.solana.com (mainnet is refused: URL and genesis)
@@ -25,6 +26,7 @@ import { PROGRAM_ID } from "../../services/automation/src/chain/idl.js";
 import { HermesOracle, RpcCluster, SolanaCliDeployer } from "./cluster.js";
 import { deployDevnet, DeploymentRecord, MAG7 } from "./deploy.js";
 import { loadDevnetKeys, loadKeypair } from "./keys.js";
+import { fundWallet, FundRefused, loadMintAuthority, parseFundRequest } from "./fund.js";
 import { formatReport, runLifecycle, StepFailed } from "./lifecycle.js";
 import { FileTickets, GitHubIssues, runRelease } from "./release.js";
 
@@ -70,8 +72,8 @@ function usHoursWarning() {
 /** Returns the process exit code: 0 ok, 1 refused or failed (the failed step is printed), 2 usage. */
 export async function main(argv: string[]): Promise<number> {
   const cmd = argv[0];
-  if (!["deploy", "lifecycle", "release"].includes(cmd ?? "")) {
-    log("usage: cli.js deploy | lifecycle | release");
+  if (!["deploy", "lifecycle", "release", "fund"].includes(cmd ?? "")) {
+    log("usage: cli.js deploy | lifecycle | release | fund");
     return 2;
   }
   const url = env("DEVNET_RPC_URL", "https://api.devnet.solana.com");
@@ -84,6 +86,21 @@ export async function main(argv: string[]): Promise<number> {
   }));
   // Refuse mainnet before reading anything else (DLC-04).
   await cluster.assertSafe();
+
+  if (cmd === "fund") {
+    // MER-113: never loadDevnetKeys here, which would create missing role keys.
+    const rec = readRecord();
+    if (!rec) throw new Error(`${recordPath} not found`);
+    try {
+      const req = parseFundRequest(process.env);
+      await fundWallet({ sender: cluster.sender, payer: loadMintAuthority(devnetDir, rec), record: rec, req, log });
+      return 0;
+    } catch (e) {
+      if (e instanceof FundRefused) { log(e.message); return 1; }
+      throw e;
+    }
+  }
+
   const keys = loadDevnetKeys(join(devnetDir, "keys"), deployerPath);
 
   const deployInputs = async () => {
