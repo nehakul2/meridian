@@ -175,6 +175,18 @@ the close it chooses, and those feeds publish only then. Reports go to `.devnet/
 `devnet-release` workflow runs the release smoke from GitHub with keys from the `devnet`
 environment's secrets.
 
+### Public demo (Phase 11)
+
+A public HTTPS demo on devnet runs on one small server with the keyless public tier only
+(`deployments/demo`); Automation and every key stay on the devnet ops Mac. Setup, secrets, cost and
+day-to-day commands are in [docs/demo-hosting.md](docs/demo-hosting.md).
+
+```sh
+./scripts/demo/deploy.sh setup root@SERVER_IP     # Docker, firewall, swap, read-only deploy key
+./scripts/demo/deploy.sh secrets root@SERVER_IP   # Helius and Hermes keys, typed with echo off
+./scripts/demo/deploy.sh deploy root@SERVER_IP    # build main and wait until healthy
+```
+
 ### Monitor (Phase 8)
 
 ```sh
