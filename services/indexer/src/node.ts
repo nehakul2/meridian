@@ -71,6 +71,19 @@ export class IndexerNode {
     }));
     if (this.source.onConfig) this.unsub.push(this.source.onConfig((c) => void this.enqueue(() => this.projector.applyConfig(c))));
     if (this.source.onTickerDay) this.unsub.push(this.source.onTickerDay((td) => void this.enqueue(() => this.projector.applyTickerDay(td))));
+    // Subscriptions report changes only: load what already exists (after subscribing, so nothing
+    // written in between is missed; a later change simply overwrites the snapshot).
+    if (this.source.snapshot) {
+      void this.enqueue(async () => {
+        try {
+          const snap = await this.source.snapshot!();
+          if (snap.config) await this.projector.applyConfig(snap.config);
+          for (const td of snap.tickerDays) await this.projector.applyTickerDay(td);
+        } catch (e) {
+          this.indexer.log.warn("account snapshot failed", { node: this.name, err: String((e as Error).message) });
+        }
+      });
+    }
     this.timers.push(setInterval(() => void this.enqueue(() => this.indexer.checkFinality()), this.o.finalityEveryMs ?? 5_000));
     this.timers.push(setInterval(() => void this.enqueue(() => this.indexer.serveBackfillRequests()), this.o.backfillPollMs ?? 1_000));
   }

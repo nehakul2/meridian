@@ -5,7 +5,8 @@ PROGRAM_DIR    := programs/meridian
 IDL            := $(PROGRAM_DIR)/idl/meridian.json
 
 .PHONY: doctor build idl idl-check test test-quick prop fmt clippy automation-test automation-build data-test api-test app-dev app-test \
-	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet monitor-test load-test docs-test agents-test assistant-test assistant-evals
+	scripts-build scripts-test deploy-devnet lifecycle-devnet release-devnet monitor-test load-test docs-test agents-test assistant-test assistant-evals \
+	dev dev-stop dev-fund
 
 doctor:
 	@./scripts/doctor.sh $(SOLANA_VERSION) $(ANCHOR_VERSION)
@@ -57,6 +58,18 @@ api-test: build
 	cd services/api && npm ci && npm run typecheck && npm test
 	cd services/txb && npm ci && npm run typecheck && npm test
 	cd services/ws && npm ci && npm run typecheck && npm test
+
+# Local stack (MER-01): validator with the program preloaded, Postgres, Redis, every service and
+# the app, on their own ports and in .localnet/ (never devnet). Resets local state on each start.
+dev: build
+	cd scripts && npm ci --silent --no-audit --no-fund && npm run --silent build
+	scripts/dev/dev.sh start
+
+dev-stop:
+	scripts/dev/dev.sh stop
+
+dev-fund:
+	scripts/dev/dev.sh fund $(WALLET)
 
 # Frontend (Phase 7). app-dev runs the stub backend and the Next dev server; app-test runs
 # typecheck, component tests, the static build and the Playwright suite against the stub.

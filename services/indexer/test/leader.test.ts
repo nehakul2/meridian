@@ -105,4 +105,27 @@ describe("leader", () => {
     await B.node.stop();
     await A.node.stop();
   });
+  it("a node that goes live loads the Config and TickerDays that already exist (the subscriptions only report changes)", async () => {
+    if (!r) return;
+    const chain = new FakeChain(fixture.txs);
+    let td = { address: fixture.markets.tickerDay, ticker: "", date: 0, openTime: 100, closeTime: 200, mintOpenTime: 90 };
+    const redis = r.client();
+    Object.assign(chain, {
+      snapshot: async () => {
+        // The day's strikes set was written by the backfill that ran before goLive.
+        const key = (await redis.keys("md:day:*:strikes"))[0]!;
+        const [, , d, t] = key.split(":");
+        td = { ...td, ticker: t!, date: Number(d) };
+        return { config: { paused: false, feeBps: 30, overrideDelayS: 3600, settleWindowS: 7200 }, tickerDays: [td] };
+      },
+    });
+    const A = node("A", chain, new MemoryCursorStore());
+    await A.node.start();
+    await until(async () => td.date > 0 && (await redis.hget(K.tday(td.ticker, td.date), "close_time")) === "200", 3000);
+    expect(await redis.hget(K.cfg, "fee_bps")).toBe("30");
+    const strikes = await redis.zrange(K.dayStrikes(td.date, td.ticker), 0, -1);
+    expect(strikes.length).toBeGreaterThan(0);
+    for (const m of strikes) expect(await redis.hget(K.mkt(m), "close_time")).toBe("200");
+    await A.node.stop();
+  });
 });

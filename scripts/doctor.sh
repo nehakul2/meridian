@@ -7,6 +7,12 @@ have_solana=$(cargo-build-sbf --version 2>/dev/null | awk '/cargo-build-sbf/{pri
 have_anchor=$(anchor --version 2>/dev/null | awk '{print $2}')
 check "cargo-build-sbf (agave)" "${have_solana:-missing}" "$want_solana"
 check "anchor-cli" "${have_anchor:-missing}" "$want_anchor"
+# make dev only: not fatal, the other targets do not need it.
+if have_stv=$(solana-test-validator --version 2>/dev/null | awk '{print $2}') && [ -n "$have_stv" ]; then
+  echo "ok   solana-test-validator $have_stv (make dev)"
+else
+  echo "note solana-test-validator missing: needed by make dev only"
+fi
 if rustc --version >/dev/null 2>&1; then echo "ok   $(rustc --version)"; else echo "FAIL rustc missing"; ok=0; fi
 if grep -RInE "api\.mainnet-beta|mainnet\.helius|mainnet-beta\.solana" --exclude-dir=target --exclude-dir=.git --exclude=doctor.sh . >/dev/null; then
   echo "FAIL a mainnet RPC URL appears in the repo"; ok=0

@@ -8,6 +8,7 @@ test-ledger/
 services/*/dist/
 close-spike.csv
 .devnet/
+.localnet/
 scripts/dist/
 tests/load/out/
 services/monitor/dist/

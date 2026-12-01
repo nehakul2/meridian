@@ -45,6 +45,33 @@ make idl-check    # fails if the IDL drifts from programs/meridian/idl/meridian.
 make prop SEED=…  # replay one failing property sequence
 ```
 
+### Local stack (`make dev`)
+
+`make dev` runs the whole system on your machine: `solana-test-validator` with the program
+preloaded, Postgres, Redis, the Indexer (with the balance feeder, and the price poller when
+`HERMES_API_KEY` is set), PG Writer, REST API, Tx Builder, WebSocket gateway and the app. It
+initialises Config with a test USDC mint and opens a demo trading day (TSLA, strikes $400, $410,
+$420, open for 6 hours) so the app has markets, and funds a demo trader.
+
+```sh
+make dev                        # start or restart; prints the URLs and the demo wallet
+make dev-fund WALLET=<pubkey>   # 10 SOL and 1,000 test USDC to your wallet
+make dev-stop                   # stop everything make dev started
+```
+
+It is kept apart from anything else on the machine: its own ports (Postgres 55432, Redis 56379,
+validator 18899, API 18080, Tx Builder 18081, gateway 18082, app 3100), its own folder
+`.localnet/` with its own keys, and it never reads or writes `.devnet/` or
+`deployments/devnet.json` (only the feed ids are read from it). The bootstrap refuses any RPC that
+is not a validator on a loopback host. Each start resets the local chain, database and Redis.
+
+Needs Node 22+, `solana-test-validator` from Agave 2.3.13 (`make doctor` reports it), `make build`
+(run by `make dev`), and Docker or the `postgres` and `redis-server` binaries (`DEV_INFRA=local`
+forces the binaries). Settlement is not part of the local stack: Automation needs the vendor
+keys, and `record_close` needs the Pyth receiver and Wormhole programs, which a plain validator
+lacks (`DEV_CLONE_PYTH=1` clones them from devnet, read only). Every variable is listed in
+`.env.example` under "Local stack".
+
 ### Automation service (Phase 4)
 
 Node 22 or later (CI runs Node 24: on GitHub's runners Node 20 and 22 abort inside V8's GC
