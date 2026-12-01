@@ -34,6 +34,12 @@ export interface ChainSource {
   onLogs(cb: (signature: string, slot: number, err: unknown) => void): () => void;
   /** TickerDay account changes at `confirmed`. */
   onTickerDay?(cb: (td: TickerDayInfo) => void): () => void;
+  /**
+   * Current Config and every TickerDay, read once when the node goes live: the subscriptions
+   * only report changes, so accounts written before the Indexer started (or while it was down)
+   * would otherwise never reach md:cfg / md:tday.
+   */
+  snapshot?(): Promise<{ config: ConfigInfo | null; tickerDays: TickerDayInfo[] }>;
   /** Config account changes at `confirmed`. */
   onConfig?(cb: (c: ConfigInfo) => void): () => void;
 }
@@ -77,34 +83,60 @@ export class RpcSource implements ChainSource {
   }
 
   onConfig(cb: (c: ConfigInfo) => void): () => void {
-    const config = PublicKey.findProgramAddressSync([Buffer.from("config")], PROGRAM_ID)[0];
-    const id = this.conn.onAccountChange(config, (a) => {
-      try {
-        const d = coder.accounts.decode("Config", a.data) as Record<string, unknown>;
-        const n = (k: string) => Number((d[k] as { toString(): string }).toString());
-        cb({ paused: Boolean(d.paused), feeBps: n("fee_bps"), overrideDelayS: n("override_delay_s"), settleWindowS: n("settle_window_s") });
-      } catch {
-        /* not decodable: ignore */
-      }
+    const id = this.conn.onAccountChange(configAddress(), (a) => {
+      const c = decodeConfig(a.data);
+      if (c) cb(c);
     }, { commitment: this.commitment });
     return () => void this.conn.removeAccountChangeListener(id);
   }
 
   onTickerDay(cb: (td: TickerDayInfo) => void): () => void {
-    const disc = Buffer.from((coder as unknown as { accounts: { accountDiscriminator(n: string): Buffer } }).accounts.accountDiscriminator("TickerDay"));
     const id = this.conn.onProgramAccountChange(PROGRAM_ID, (a) => {
-      try {
-        const d = coder.accounts.decode("TickerDay", a.accountInfo.data) as Record<string, unknown>;
-        const n = (k: string) => Number((d[k] as { toString(): string }).toString());
-        cb({
-          address: a.accountId.toBase58(),
-          ticker: Buffer.from(d.ticker as number[]).toString("utf8").replace(/\0+$/, ""),
-          date: n("date"), openTime: n("open_time"), closeTime: n("close_time"), mintOpenTime: n("mint_open_time"),
-        });
-      } catch {
-        /* not decodable: ignore */
-      }
-    }, { commitment: this.commitment, filters: [{ memcmp: { offset: 0, bytes: disc.toString("base64"), encoding: "base64" } }] });
+      const td = decodeTickerDay(a.accountId, a.accountInfo.data);
+      if (td) cb(td);
+    }, { commitment: this.commitment, filters: [tickerDayFilter()] });
     return () => void this.conn.removeProgramAccountChangeListener(id);
+  }
+
+  async snapshot(): Promise<{ config: ConfigInfo | null; tickerDays: TickerDayInfo[] }> {
+    const [cfg, tds] = await Promise.all([
+      this.conn.getAccountInfo(configAddress(), this.commitment),
+      this.conn.getProgramAccounts(PROGRAM_ID, { commitment: this.commitment, filters: [tickerDayFilter()] }),
+    ]);
+    return {
+      config: cfg ? decodeConfig(cfg.data) : null,
+      tickerDays: tds.map((a) => decodeTickerDay(a.pubkey, a.account.data)).filter((x): x is TickerDayInfo => x !== null),
+    };
+  }
+}
+
+const configAddress = () => PublicKey.findProgramAddressSync([Buffer.from("config")], PROGRAM_ID)[0];
+
+function tickerDayFilter() {
+  const disc = Buffer.from((coder as unknown as { accounts: { accountDiscriminator(n: string): Buffer } }).accounts.accountDiscriminator("TickerDay"));
+  return { memcmp: { offset: 0, bytes: disc.toString("base64"), encoding: "base64" as const } };
+}
+
+export function decodeConfig(data: Buffer): ConfigInfo | null {
+  try {
+    const d = coder.accounts.decode("Config", data) as Record<string, unknown>;
+    const n = (k: string) => Number((d[k] as { toString(): string }).toString());
+    return { paused: Boolean(d.paused), feeBps: n("fee_bps"), overrideDelayS: n("override_delay_s"), settleWindowS: n("settle_window_s") };
+  } catch {
+    return null; // not decodable: ignore
+  }
+}
+
+export function decodeTickerDay(address: PublicKey, data: Buffer): TickerDayInfo | null {
+  try {
+    const d = coder.accounts.decode("TickerDay", data) as Record<string, unknown>;
+    const n = (k: string) => Number((d[k] as { toString(): string }).toString());
+    return {
+      address: address.toBase58(),
+      ticker: Buffer.from(d.ticker as number[]).toString("utf8").replace(/\0+$/, ""),
+      date: n("date"), openTime: n("open_time"), closeTime: n("close_time"), mintOpenTime: n("mint_open_time"),
+    };
+  } catch {
+    return null; // not decodable: ignore
   }
 }
