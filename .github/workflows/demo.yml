@@ -1,0 +1,32 @@
+name: demo
+
+# MER-110 public demo stack: every image in deployments/demo/compose.yml builds from a clean
+# checkout, the way the demo server builds it. Catches a service Dockerfile that only builds
+# with another service's sources around.
+on:
+  pull_request:
+    paths: ["deployments/demo/**", "services/*/Dockerfile", "services/*/tsconfig*.json", "services/*/package*.json", "services/shared/**", "app/**", ".dockerignore", ".github/workflows/demo.yml"]
+  push:
+    branches: [main]
+    paths: ["deployments/demo/**", "services/*/Dockerfile", ".dockerignore", ".github/workflows/demo.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Placeholder secrets (build only, nothing starts)
+        working-directory: deployments/demo
+        run: |
+          printf 'DEMO_HOST=demo.example.test\nHELIUS_DEVNET_URL=http://127.0.0.1:1\nHERMES_API_KEY=x\nJWT_SECRET=%s\nPG_PASSWORD=%s\n' \
+            "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" > .env
+      - name: Compose file is valid
+        working-directory: deployments/demo
+        run: docker compose config -q
+      - name: Build every image
+        working-directory: deployments/demo
+        run: docker compose build
+      - name: Caddyfile is valid
+        working-directory: deployments/demo
+        run: docker run --rm -e DEMO_HOST=demo.example.test meridian-demo/web caddy validate --config /etc/caddy/Caddyfile

@@ -1,0 +1,45 @@
+# MER-110: one public origin for the demo. Caddy gets a Let's Encrypt certificate for DEMO_HOST
+# and routes by path, so the API, Tx Builder and gateway need no CORS. /v1/admin is never served
+# on the public site (ops routes stay on the Mac).
+{
+	admin off
+}
+
+{$DEMO_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	request_body {
+		max_size 64KB
+	}
+
+	@admin path /v1/admin /v1/admin/*
+	handle @admin {
+		respond "Not found" 404
+	}
+
+	handle /v1/tx/* {
+		reverse_proxy txb:8081
+	}
+
+	handle /v1/ws {
+		reverse_proxy ws:8082
+	}
+
+	handle /v1/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} {path}/index.html /404.html
+		file_server
+	}
+}

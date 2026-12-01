@@ -3,7 +3,7 @@ name: scripts
 # MER-80 devnet deploy, lifecycle and release scripts, tested on the LiteSVM stand-in.
 on:
   pull_request:
-    paths: ["scripts/**", "services/txb/src/chain/**", "services/automation/src/**", "programs/**", ".github/workflows/scripts.yml"]
+    paths: ["scripts/**", "deployments/demo/**", "services/txb/src/chain/**", "services/automation/src/**", "programs/**", ".github/workflows/scripts.yml"]
   push:
     branches: [main]
 
