@@ -50,13 +50,16 @@ services:
       timeout: 3s
       retries: 30
 
-  # One-shot: schema migrations. Uses the Automation image for its `migrate` command only; it
-  # never starts the scheduler and has no keys.
+  # One-shot bootstrap (MER-111, bootstrap.sh): migrations, trading calendar, tickers. Uses the
+  # Automation image for its CLI only; it never starts the scheduler and has no keys.
   migrate:
     build: { context: ../.., dockerfile: services/automation/Dockerfile }
     image: meridian-demo/automation
-    command: ["node", "dist/src/main.js", "migrate"]
-    environment: { <<: *db }
+    entrypoint: ["sh", "/bootstrap.sh"]
+    volumes: ["./bootstrap.sh:/bootstrap.sh:ro", "../devnet.json:/deploy/devnet.json:ro"]
+    environment:
+      <<: *db
+      DEMO_TICKERS: ${DEMO_TICKERS:-TSLA}
     depends_on:
       postgres: { condition: service_healthy }
     restart: "no"

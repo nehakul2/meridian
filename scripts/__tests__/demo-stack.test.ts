@@ -36,7 +36,7 @@ describe("demo stack (MER-110)", () => {
     const names = [...services().keys()].sort();
     expect(names).toEqual(["api", "balances", "guard", "indexer", "migrate", "pg-writer", "postgres", "prices", "redis", "txb", "web", "ws"]);
     // The Automation image is used for its migrate command only.
-    expect(services().get("migrate")).toMatch(/command: \["node", "dist\/src\/main\.js", "migrate"\]/);
+    expect(services().get("migrate")).toMatch(/entrypoint: \["sh", "\/bootstrap\.sh"\]/);
   });
 
   it("gives no service a keypair, key path, admin signer or ops token", () => {
@@ -90,7 +90,7 @@ describe("demo stack (MER-110)", () => {
   });
 
   it("names no mainnet URL anywhere in the stack", () => {
-    for (const f of ["compose.yml", "Caddyfile", "web.Dockerfile", "public.env", ".env.example", "guard.sh"]) {
+    for (const f of ["compose.yml", "Caddyfile", "web.Dockerfile", "public.env", ".env.example", "guard.sh", "bootstrap.sh", "status.sh"]) {
       expect(read(f), f).not.toMatch(/main-?net/i);
     }
   });
