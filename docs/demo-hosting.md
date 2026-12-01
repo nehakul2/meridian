@@ -73,6 +73,21 @@ On the first start the Indexer backfills the program's whole history from devnet
 page goes back to the 2026-11-28 deploy. Only `TSLA` is enabled for display prices (free Pyth
 plan). Set `DEMO_TICKERS=TSLA,QQQ` in the server's `.env` if the Mac starts creating QQQ markets.
 
+## Funding a visitor
+
+Visitors need devnet SOL for fees and Meridian test USDC to trade. Only the ops Mac can mint the
+test USDC (the automation payer is the mint authority), so run this there, from the same separate
+clone of `main` with `DEVNET_DIR` pointing at the existing `.devnet` folder:
+
+```sh
+DEVNET_DIR=~/code/meridian/.devnet make fund-devnet WALLET=<their address>        # 1000 USDC, 0.5 SOL
+DEVNET_DIR=~/code/meridian/.devnet make fund-devnet WALLET=<their address> USDC=5000 SOL=1
+```
+
+It sends one transaction, never creates or copies a key, and refuses if the key in `DEVNET_DIR`
+isn't the recorded mint authority. The site's "How to try it" guide tells visitors to send you
+their address. (`make fund-devnet` arrives with MER-113.)
+
 ## Safety
 
 - **Devnet only.** `guard.sh` checks the RPC's genesis hash before anything that reads the chain
